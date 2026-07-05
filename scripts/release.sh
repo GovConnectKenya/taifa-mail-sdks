@@ -18,7 +18,7 @@ set -euo pipefail
 #   scripts/release.sh py 0.1.0      # -> tag py-v0.1.0    -> PyPI
 #
 # Go has no registry job: its consumers resolve the mirrored repo
-# github.com/taifa-mail/taifa-mail-go directly; tag v<version> there.
+# github.com/GovConnectKenya/taifa-mail-go directly; tag v<version> there.
 # ============================================================================
 
 GREEN="\033[38;2;0;105;0m"; RED="\033[38;2;134;0;0m"

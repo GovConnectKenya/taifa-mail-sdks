@@ -8,11 +8,11 @@ Stdlib only. Go 1.21+. MIT licensed.
 ## Install
 
 ```sh
-go get github.com/taifa-mail/taifa-mail-go
+go get github.com/GovConnectKenya/taifa-mail-go
 ```
 
 ```go
-import taifamail "github.com/taifa-mail/taifa-mail-go"
+import taifamail "github.com/GovConnectKenya/taifa-mail-go"
 ```
 
 ## Quickstart
@@ -24,7 +24,7 @@ import (
 	"context"
 	"log"
 
-	taifamail "github.com/taifa-mail/taifa-mail-go"
+	taifamail "github.com/GovConnectKenya/taifa-mail-go"
 )
 
 func main() {

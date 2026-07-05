@@ -42,7 +42,7 @@ mavenPublishing {
         name.set("Taifa Mail")
         description.set("Official Java client for Taifa Mail: email delivery for Kenyan government ministries, counties, and agencies.")
         inceptionYear.set("2026")
-        url.set("https://github.com/taifa-mail/taifa-mail-sdks")
+        url.set("https://github.com/GovConnectKenya/taifa-mail-sdks")
         licenses {
             license {
                 name.set("MIT")
@@ -57,9 +57,9 @@ mavenPublishing {
             }
         }
         scm {
-            url.set("https://github.com/taifa-mail/taifa-mail-sdks")
-            connection.set("scm:git:git://github.com/taifa-mail/taifa-mail-sdks.git")
-            developerConnection.set("scm:git:ssh://git@github.com/taifa-mail/taifa-mail-sdks.git")
+            url.set("https://github.com/GovConnectKenya/taifa-mail-sdks")
+            connection.set("scm:git:git://github.com/GovConnectKenya/taifa-mail-sdks.git")
+            developerConnection.set("scm:git:ssh://git@github.com/GovConnectKenya/taifa-mail-sdks.git")
         }
     }
 }

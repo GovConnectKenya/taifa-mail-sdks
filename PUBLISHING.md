@@ -8,16 +8,16 @@ through this list top to bottom.
 
 | Registry | What to claim | Notes |
 |---|---|---|
-| GitHub | Org `taifa-mail` | Push this repo as `taifa-mail/taifa-mail-sdks`. Also create the mirror repos `taifa-mail-go`, `taifa-mail-swift`, `taifa-mail-php` (their consumers resolve from a repo root). |
+| GitHub | Org `GovConnectKenya` | Push this repo as `GovConnectKenya/taifa-mail-sdks`. Also create the mirror repos `taifa-mail-go`, `taifa-mail-swift`, `taifa-mail-php` (their consumers resolve from a repo root). |
 | npm | Org `@taifamail` | Package `@taifamail/sdk`. Add an `NPM_TOKEN` repo secret (automation token) for the release workflow; provenance is already enabled in `package.json`. |
-| PyPI | Project `taifa-mail` | Configure Trusted Publishing (OIDC) for `taifa-mail/taifa-mail-sdks`, workflow `release.yml`, environment none. No API token needed. |
+| PyPI | Project `taifa-mail` | Configure Trusted Publishing (OIDC) for `GovConnectKenya/taifa-mail-sdks`, workflow `release.yml`, environment none. No API token needed. |
 | NuGet | Package id `TaifaMail.Sdk` | Create the nuget.org account, then a Trusted Publishing policy for this repo. Update the `user:` field in the `NuGet/login` step of `.github/workflows/release.yml` (currently `kentom`) to the owning account. |
 | Maven Central | Namespace `ke.govconnect` | Register on the Sonatype Central Portal and verify the namespace via a DNS TXT record on `govconnect.ke` (domain-based verification; you own the domain). Generate a GPG key and set the four `ORG_GRADLE_PROJECT_*` secrets used by `release.yml`. |
 | crates.io | Crate `taifa-mail` | First publish claims the name and needs `CARGO_REGISTRY_TOKEN` as a repo secret; switch the crate to OIDC trusted publishing afterwards. |
 | RubyGems | Gem `taifa-mail` | Create the account, then configure Trusted Publishing (OIDC) for this repo so `rubygems/release-gem` works without an API key. |
-| Packagist | Package `taifamail/sdk` | Submit the `taifa-mail/taifa-mail-php` mirror repo to Packagist once it exists; enable the GitHub webhook so tags auto-sync. |
-| SwiftPM | No registry | Consumers resolve `https://github.com/taifa-mail/taifa-mail-swift` by git tag. |
-| Go | No registry | Consumers resolve `github.com/taifa-mail/taifa-mail-go` by git tag; the module path in `packages/go/go.mod` already matches. |
+| Packagist | Package `taifamail/sdk` | Submit the `GovConnectKenya/taifa-mail-php` mirror repo to Packagist once it exists; enable the GitHub webhook so tags auto-sync. |
+| SwiftPM | No registry | Consumers resolve `https://github.com/GovConnectKenya/taifa-mail-swift` by git tag. |
+| Go | No registry | Consumers resolve `github.com/GovConnectKenya/taifa-mail-go` by git tag; the module path in `packages/go/go.mod` already matches. |
 
 ## 2. Git tag conventions
 
@@ -62,9 +62,9 @@ If you publish by hand instead of via Actions, from each package directory:
 Their source lives here under `packages/`; on release, copy the package
 directory contents to the root of the mirror repo, commit, and tag `vX.Y.Z`:
 
-- `packages/go` -> `github.com/taifa-mail/taifa-mail-go`
-- `packages/swift` -> `github.com/taifa-mail/taifa-mail-swift`
-- `packages/php` -> `github.com/taifa-mail/taifa-mail-php`
+- `packages/go` -> `github.com/GovConnectKenya/taifa-mail-go`
+- `packages/swift` -> `github.com/GovConnectKenya/taifa-mail-swift`
+- `packages/php` -> `github.com/GovConnectKenya/taifa-mail-php`
 
 ## 5. Sanity checks before the first publish
 

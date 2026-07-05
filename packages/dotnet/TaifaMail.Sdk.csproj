@@ -15,7 +15,7 @@
     <Company>Taifa Mail</Company>
     <Description>Official .NET client for Taifa Mail: email delivery for Kenyan government ministries, counties, and agencies.</Description>
     <PackageProjectUrl>https://govconnect.ke/docs</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/taifa-mail/taifa-mail-sdks</RepositoryUrl>
+    <RepositoryUrl>https://github.com/GovConnectKenya/taifa-mail-sdks</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>email;mailer;taifamail;kenya;government;transactional</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>

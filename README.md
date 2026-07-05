@@ -29,9 +29,9 @@ suppressions, templates, webhooks), defined once in [`spec/SURFACE.md`](spec/SUR
 and [`spec/DESIGN.md`](spec/DESIGN.md) and extracted from the live backend.
 
 > **Git-based clients have their own repos** because their consumers resolve from
-> a repo root: Go ([`taifa-mail-go`](https://github.com/taifa-mail/taifa-mail-go)),
-> Swift ([`taifa-mail-swift`](https://github.com/taifa-mail/taifa-mail-swift)),
-> and PHP/Packagist ([`taifa-mail-php`](https://github.com/taifa-mail/taifa-mail-php)).
+> a repo root: Go ([`taifa-mail-go`](https://github.com/GovConnectKenya/taifa-mail-go)),
+> Swift ([`taifa-mail-swift`](https://github.com/GovConnectKenya/taifa-mail-swift)),
+> and PHP/Packagist ([`taifa-mail-php`](https://github.com/GovConnectKenya/taifa-mail-php)).
 > Their source is developed here under `packages/` and mirrored to those repos on release.
 
 ## Quickstart

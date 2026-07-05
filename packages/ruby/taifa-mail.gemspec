@@ -17,7 +17,7 @@ Gem::Specification.new do |spec|
 
   spec.metadata = {
     "homepage_uri" => spec.homepage,
-    "source_code_uri" => "https://github.com/taifa-mail/taifa-mail-sdks",
+    "source_code_uri" => "https://github.com/GovConnectKenya/taifa-mail-sdks",
     "documentation_uri" => "https://govconnect.ke/docs",
     "rubygems_mfa_required" => "true"
   }
