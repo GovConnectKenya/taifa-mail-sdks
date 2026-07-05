@@ -71,7 +71,7 @@ directory contents to the root of the mirror repo, commit, and tag `vX.Y.Z`:
 - CI secrets set: `NPM_TOKEN`, `CARGO_REGISTRY_TOKEN`, the four
   `ORG_GRADLE_PROJECT_*` values; OIDC trusted publishing configured for
   PyPI, NuGet, and RubyGems.
-- The API at `https://govconnect.ke` accepts the `axm_` keys the SDKs send
+- The API at `https://govconnect.ke` accepts the `tfm_` keys the SDKs send
   (the key prefix is unchanged from the upstream API on purpose).
 - MCP host referenced in docs: `https://mcp.govconnect.ke`.
 - Run `make test` locally for the toolchains you have installed.

@@ -16,7 +16,7 @@ pip install taifa-mail
 ```python
 from taifa_mail import TaifaMail
 
-taifamail = TaifaMail(api_key="axm_k_your_api_key")
+taifamail = TaifaMail(api_key="tfm_k_your_api_key")
 
 res = taifamail.emails.send({
     "from": {"email": "hello@yourdomain.com", "name": "Your Shop"},

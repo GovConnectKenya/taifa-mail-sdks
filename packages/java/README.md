@@ -26,7 +26,7 @@ Maven:
 ```java
 import ke.govconnect.taifamail.*;
 
-TaifaMailClient taifamail = new TaifaMailClient("axm_k_your_api_key");
+TaifaMailClient taifamail = new TaifaMailClient("tfm_k_your_api_key");
 
 SendEmailResult res = taifamail.send(SendEmail.builder()
     .from("hello@yourdomain.com", "Your Shop")

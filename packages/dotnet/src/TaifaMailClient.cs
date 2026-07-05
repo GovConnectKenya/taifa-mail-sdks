@@ -19,7 +19,7 @@ namespace TaifaMail.Sdk
     /// </remarks>
     /// <example>
     /// <code>
-    /// var taifamail = new TaifaMailClient("axm_k_your_api_key");
+    /// var taifamail = new TaifaMailClient("tfm_k_your_api_key");
     /// await taifamail.Emails.SendAsync(new SendEmail {
     ///     From = "hello@yourdomain.com",
     ///     To = { "customer@example.com" },
@@ -51,7 +51,7 @@ namespace TaifaMail.Sdk
         public WebhooksResource Webhooks { get; }
 
         /// <summary>Create a client.</summary>
-        /// <param name="apiKey">API key from your dashboard (starts with <c>axm_k_</c>).</param>
+        /// <param name="apiKey">API key from your dashboard (starts with <c>tfm_k_</c>).</param>
         /// <param name="baseUrl">Override the API base URL. Defaults to https://govconnect.ke.</param>
         /// <param name="httpClient">Supply your own <see cref="HttpClient"/> (recommended under DI). One is created and owned otherwise.</param>
         /// <param name="maxRetries">Total attempts on 429 / 5xx. Defaults to 3.</param>

@@ -38,7 +38,7 @@ final class ClientTest extends TestCase
         $stack->push(Middleware::history($this->history));
         $guzzle = new GuzzleClient(['handler' => $stack]);
 
-        return new Client('axm_k_test123', ['http' => $guzzle]);
+        return new Client('tfm_k_test123', ['http' => $guzzle]);
     }
 
     private function lastRequest(): Request
@@ -70,7 +70,7 @@ final class ClientTest extends TestCase
             'html' => '<p>hi</p>',
         ]);
 
-        $this->assertSame('Bearer axm_k_test123', $this->lastRequest()->getHeaderLine('Authorization'));
+        $this->assertSame('Bearer tfm_k_test123', $this->lastRequest()->getHeaderLine('Authorization'));
     }
 
     public function testMapsFromToFromUnderscoreAndAddressSugar(): void

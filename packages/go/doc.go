@@ -2,10 +2,10 @@
 //
 // Taifa Mail is an email marketing and transactional sending platform.
 // This package wraps the REST API at https://govconnect.ke behind a small,
-// typed client. Construct a client with an API key (it starts with axm_k_)
+// typed client. Construct a client with an API key (it starts with tfm_k_)
 // and reach the API through resource fields:
 //
-//	client := taifamail.New("axm_k_...")
+//	client := taifamail.New("tfm_k_...")
 //	resp, err := client.Emails.Send(ctx, taifamail.SendEmail{
 //		From:    taifamail.Addr("hello@yourdomain.com"),
 //		To:      []taifamail.Address{taifamail.Addr("customer@example.com")},

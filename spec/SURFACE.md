@@ -2,7 +2,7 @@
 
 Single source of truth for the Core SDK surface, extracted directly from the
 backend routers + Pydantic schemas (not the OpenAPI guess). Base URL
-`https://govconnect.ke`. Auth: `Authorization: Bearer axm_k_...`. All datetimes
+`https://govconnect.ke`. Auth: `Authorization: Bearer tfm_k_...`. All datetimes
 ISO 8601; all UUIDs are strings on the wire. Pagination is **zero-based**
 (`page=0` is the first page).
 

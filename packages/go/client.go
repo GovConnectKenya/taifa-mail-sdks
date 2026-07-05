@@ -61,7 +61,7 @@ func WithHTTPClient(hc *http.Client) Option {
 	}
 }
 
-// New constructs a Client. apiKey is required and starts with axm_k_.
+// New constructs a Client. apiKey is required and starts with tfm_k_.
 func New(apiKey string, opts ...Option) *Client {
 	t := &transport{
 		apiKey:     apiKey,

@@ -57,7 +57,7 @@ class ClientTest {
     }
 
     private TaifaMailClient client() {
-        return new TaifaMailClient("axm_k_test", baseUrl, 3);
+        return new TaifaMailClient("tfm_k_test", baseUrl, 3);
     }
 
     @Test
@@ -71,7 +71,7 @@ class ClientTest {
 
         assertEquals("em_1", res.id);
         assertEquals("/v1/emails/", paths.get(0));
-        assertEquals("Bearer axm_k_test", auths.get(0));
+        assertEquals("Bearer tfm_k_test", auths.get(0));
         String body = bodies.get(0);
         assertTrue(body.contains("\"from_\""), "from must map to from_");
         assertFalse(body.contains("\"from\":"), "raw `from` must not be sent");
@@ -153,7 +153,7 @@ class ClientTest {
         assertEquals(3, r.imported);
         assertEquals(1, r.skipped);
         assertEquals("/v1/contacts/list_1/upload", paths.get(0));
-        assertEquals("Bearer axm_k_test", auths.get(0));
+        assertEquals("Bearer tfm_k_test", auths.get(0));
         String body = bodies.get(0);
         assertTrue(body.contains("----taifamail"), "multipart body must carry the boundary marker");
         assertTrue(body.contains("name=\"file\""), "the single multipart field must be named file");

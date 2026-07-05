@@ -16,7 +16,7 @@ module TaifaMail
     DEFAULT_BASE_URL = "https://govconnect.ke"
     USER_AGENT = "taifa-mail-ruby/#{VERSION}"
 
-    # @param api_key [String] required; starts with "axm_k_"
+    # @param api_key [String] required; starts with "tfm_k_"
     # @param base_url [String] default "https://govconnect.ke"
     # @param max_retries [Integer] retry attempts for 429/5xx, default 3
     # @param timeout [Numeric] per-request timeout in seconds, default 30

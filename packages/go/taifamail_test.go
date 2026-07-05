@@ -16,7 +16,7 @@ import (
 // newTestClient points a Client at a test server.
 func newTestClient(t *testing.T, srv *httptest.Server) *Client {
 	t.Helper()
-	return New("axm_k_test", WithBaseURL(srv.URL), WithHTTPClient(srv.Client()))
+	return New("tfm_k_test", WithBaseURL(srv.URL), WithHTTPClient(srv.Client()))
 }
 
 func TestBearerHeader(t *testing.T) {
@@ -38,8 +38,8 @@ func TestBearerHeader(t *testing.T) {
 	if err != nil {
 		t.Fatalf("send: %v", err)
 	}
-	if gotAuth != "Bearer axm_k_test" {
-		t.Fatalf("auth header = %q, want %q", gotAuth, "Bearer axm_k_test")
+	if gotAuth != "Bearer tfm_k_test" {
+		t.Fatalf("auth header = %q, want %q", gotAuth, "Bearer tfm_k_test")
 	}
 }
 

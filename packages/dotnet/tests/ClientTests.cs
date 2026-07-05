@@ -33,7 +33,7 @@ namespace TaifaMail.Sdk.Tests
     public class ClientTests
     {
         private static TaifaMailClient Client(RecordingHandler h) =>
-            new TaifaMailClient("axm_k_test", httpClient: new HttpClient(h));
+            new TaifaMailClient("tfm_k_test", httpClient: new HttpClient(h));
 
         [Fact]
         public async Task Send_maps_From_to_from_underscore_and_sets_bearer()
@@ -54,7 +54,7 @@ namespace TaifaMail.Sdk.Tests
             Assert.Equal(HttpMethod.Post, req.Method);
             Assert.EndsWith("/v1/emails/", req.RequestUri!.ToString());
             Assert.Equal("Bearer", req.Headers.Authorization!.Scheme);
-            Assert.Equal("axm_k_test", req.Headers.Authorization!.Parameter);
+            Assert.Equal("tfm_k_test", req.Headers.Authorization!.Parameter);
 
             using var doc = JsonDocument.Parse(h.Bodies[0]);
             var root = doc.RootElement;

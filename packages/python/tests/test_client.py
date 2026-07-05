@@ -61,7 +61,7 @@ class ClientTest(unittest.TestCase):
         self.server.server_close()
 
     def client(self):
-        return TaifaMail(api_key="axm_k_test", base_url=self.base, max_retries=3)
+        return TaifaMail(api_key="tfm_k_test", base_url=self.base, max_retries=3)
 
     def test_send_maps_from_and_sets_bearer(self):
         res = self.client().emails.send({
@@ -73,7 +73,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(res["id"], "em_1")
         req = self.server.requests[0]
         self.assertEqual(req["path"], "/v1/emails/")
-        self.assertEqual(req["auth"], "Bearer axm_k_test")
+        self.assertEqual(req["auth"], "Bearer tfm_k_test")
         body = json.loads(req["body"])
         self.assertEqual(body["from_"], {"email": "hello@shop.co", "name": "Shop"})
         self.assertNotIn("from", body)

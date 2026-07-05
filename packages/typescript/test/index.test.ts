@@ -21,7 +21,7 @@ function mockFetch(responses: Array<{ status: number; body?: unknown; headers?: 
 }
 
 function client(fetchImpl: typeof fetch, extra = {}) {
-  return new TaifaMail({ apiKey: 'axm_k_test', fetch: fetchImpl, maxRetries: 3, ...extra });
+  return new TaifaMail({ apiKey: 'tfm_k_test', fetch: fetchImpl, maxRetries: 3, ...extra });
 }
 
 describe('TaifaMail constructor', () => {
@@ -46,7 +46,7 @@ describe('emails.send', () => {
     const { url, init } = calls[0]!;
     expect(url).toBe('https://govconnect.ke/v1/emails/');
     expect(init.method).toBe('POST');
-    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer axm_k_test');
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tfm_k_test');
 
     const body = JSON.parse(init.body as string);
     expect(body.from_).toEqual({ email: 'hello@shop.co', name: 'Shop' }); // mapped + named

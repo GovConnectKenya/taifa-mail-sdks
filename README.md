@@ -57,7 +57,7 @@ dotnet add package TaifaMail.Sdk
 ```
 ```csharp
 using TaifaMail.Sdk;
-var taifamail = new TaifaMailClient("axm_k_your_api_key");
+var taifamail = new TaifaMailClient("tfm_k_your_api_key");
 await taifamail.SendAsync(new SendEmail {
     From = "hello@yourdomain.com",
     To = { "customer@example.com" },

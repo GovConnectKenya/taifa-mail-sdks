@@ -12,7 +12,7 @@ import java.util.List;
  * {@code client.webhooks()}.
  *
  * <pre>{@code
- * TaifaMailClient taifamail = new TaifaMailClient("axm_k_your_api_key");
+ * TaifaMailClient taifamail = new TaifaMailClient("tfm_k_your_api_key");
  * SendEmailResult res = taifamail.emails().send(SendEmail.builder()
  *     .from("hello@yourdomain.com", "Your Shop")
  *     .to("customer@example.com")
@@ -32,7 +32,7 @@ public final class TaifaMailClient {
     private final Templates templates;
     private final Webhooks webhooks;
 
-    /** @param apiKey API key from your dashboard (starts with {@code axm_k_}). */
+    /** @param apiKey API key from your dashboard (starts with {@code tfm_k_}). */
     public TaifaMailClient(String apiKey) {
         this(apiKey, DEFAULT_BASE, 3);
     }

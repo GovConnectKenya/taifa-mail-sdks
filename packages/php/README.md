@@ -24,7 +24,7 @@ require 'vendor/autoload.php';
 use TaifaMail\Sdk\Client;
 use TaifaMail\Sdk\TaifaMailException;
 
-$taifamail = new Client(getenv('TAIFA_MAIL_API_KEY')); // key starts with axm_k_
+$taifamail = new Client(getenv('TAIFA_MAIL_API_KEY')); // key starts with tfm_k_
 
 try {
     $result = $taifamail->emails->send([
@@ -44,7 +44,7 @@ try {
 ### Configuration
 
 ```php
-$taifamail = new Client('axm_k_...', [
+$taifamail = new Client('tfm_k_...', [
     'baseUrl' => 'https://govconnect.ke', // default
     'maxRetries' => 3,                    // 429/5xx retries with backoff
     'timeout' => 30,                      // seconds

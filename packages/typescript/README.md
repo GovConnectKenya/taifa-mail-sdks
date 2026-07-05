@@ -71,7 +71,7 @@ try {
 
 ```ts
 new TaifaMail({
-  apiKey: '…',                       // required, starts with axm_k_
+  apiKey: '…',                       // required, starts with tfm_k_
   baseUrl: 'https://govconnect.ke',  // override if self-hosting
   maxRetries: 3,
   timeoutMs: 30000,

@@ -6,7 +6,7 @@ canonical (camelCase) form; each language uses its idiom (snake_case for
 ruby/rust/python, PascalCase methods for dotnet/go-exported, etc.).
 
 ## Client
-- Construct with an API key (required; starts with `axm_k_`). Optional: baseUrl
+- Construct with an API key (required; starts with `tfm_k_`). Optional: baseUrl
   (default `https://govconnect.ke`), maxRetries (default 3), timeout (default 30s).
 - One transport layer owns: bearer auth, JSON encode/decode, the `from`->`from_`
   mapping, retries on 429/5xx with backoff (honour Retry-After), error mapping to

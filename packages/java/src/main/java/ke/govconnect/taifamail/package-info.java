@@ -9,7 +9,7 @@
  * surface as {@link ke.govconnect.taifamail.TaifaMailException}.
  *
  * <pre>{@code
- * TaifaMailClient taifamail = new TaifaMailClient("axm_k_your_api_key");
+ * TaifaMailClient taifamail = new TaifaMailClient("tfm_k_your_api_key");
  * SendEmailResult res = taifamail.emails().send(SendEmail.builder()
  *     .from("hello@yourdomain.com", "Your Shop")
  *     .to("customer@example.com")

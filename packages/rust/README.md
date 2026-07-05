@@ -41,14 +41,14 @@ async fn main() -> Result<(), taifa_mail::TaifaMailError> {
 }
 ```
 
-The API key starts with `axm_k_`. The default base URL is
+The API key starts with `tfm_k_`. The default base URL is
 `https://govconnect.ke`; override it (and retries/timeout) via the builder:
 
 ```rust
 use std::time::Duration;
 use taifa_mail::TaifaMail;
 
-let client = TaifaMail::builder("axm_k_...")
+let client = TaifaMail::builder("tfm_k_...")
     .base_url("https://staging.govconnect.ke")
     .max_retries(5)
     .timeout(Duration::from_secs(60))

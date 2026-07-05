@@ -5,7 +5,7 @@
 
 /** Options for constructing an {@link TaifaMail} client. */
 export interface TaifaMailOptions {
-  /** API key from your Taifa Mail dashboard (starts with `axm_k_`). */
+  /** API key from your Taifa Mail dashboard (starts with `tfm_k_`). */
   apiKey: string;
   /** Override the API base URL. Defaults to `https://govconnect.ke`. */
   baseUrl?: string;

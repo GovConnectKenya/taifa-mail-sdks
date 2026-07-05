@@ -12,7 +12,7 @@ use wiremock::matchers::{body_json, header, method, path, query_param};
 use wiremock::{Mock, MockServer, Request, ResponseTemplate};
 
 async fn client(server: &MockServer) -> TaifaMail {
-    TaifaMail::builder("axm_k_test123")
+    TaifaMail::builder("tfm_k_test123")
         .base_url(server.uri())
         .max_retries(3)
         .build()
@@ -25,7 +25,7 @@ async fn send_sets_bearer_and_maps_from() {
 
     Mock::given(method("POST"))
         .and(path("/v1/emails/"))
-        .and(header("authorization", "Bearer axm_k_test123"))
+        .and(header("authorization", "Bearer tfm_k_test123"))
         // The sender field must serialize as `from_`, not `from`.
         .and(body_json(json!({
             "from_": { "email": "hello@ex.com", "name": "Hi" },

@@ -34,7 +34,7 @@ module TaifaMail
     # @return [TaifaMail::Resources::Webhooks] manage webhooks, inspect deliveries
     attr_reader :webhooks
 
-    # @param api_key [String] required; starts with "axm_k_"
+    # @param api_key [String] required; starts with "tfm_k_"
     # @param base_url [String] default "https://govconnect.ke"
     # @param max_retries [Integer] retries for 429/5xx, default 3
     # @param timeout [Numeric] per-request timeout in seconds, default 30

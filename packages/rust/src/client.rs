@@ -59,7 +59,7 @@ impl TaifaMailBuilder {
 /// use taifa_mail::{TaifaMail, SendEmail};
 ///
 /// # async fn run() -> Result<(), taifa_mail::TaifaMailError> {
-/// let client = TaifaMail::new("axm_k_...")?;
+/// let client = TaifaMail::new("tfm_k_...")?;
 /// let message = SendEmail::builder("hello@yourdomain.com", "customer@example.com", "Your receipt")
 ///     .html("<p>Thanks for your order.</p>")
 ///     .build();
@@ -81,7 +81,7 @@ pub struct TaifaMail {
 impl TaifaMail {
     /// Build a client with the default base URL, retries, and timeout.
     ///
-    /// The API key must start with `axm_k_`.
+    /// The API key must start with `tfm_k_`.
     pub fn new(api_key: impl Into<String>) -> Result<Self> {
         Self::builder(api_key).build()
     }

@@ -5,7 +5,7 @@ require_relative "test_helper"
 class ClientTest < Minitest::Test
   def setup
     @server = MockServer.new
-    @client = TaifaMail::Client.new(api_key: "axm_k_test", base_url: @server.base_url, max_retries: 3)
+    @client = TaifaMail::Client.new(api_key: "tfm_k_test", base_url: @server.base_url, max_retries: 3)
   end
 
   def teardown
@@ -23,7 +23,7 @@ class ClientTest < Minitest::Test
   def test_bearer_header_is_sent
     @server.enqueue(status: 200, body: [])
     @client.emails.list
-    assert_equal "Bearer axm_k_test", last_request.headers["authorization"]
+    assert_equal "Bearer tfm_k_test", last_request.headers["authorization"]
   end
 
   def test_send_maps_from_to_from_underscore_and_address_sugar

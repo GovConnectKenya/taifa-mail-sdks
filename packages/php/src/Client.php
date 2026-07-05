@@ -49,7 +49,7 @@ final class Client
     public readonly Webhooks $webhooks;
 
     /**
-     * @param string $apiKey Your API key (required; starts with `axm_k_`).
+     * @param string $apiKey Your API key (required; starts with `tfm_k_`).
      * @param array{
      *     baseUrl?: string,
      *     maxRetries?: int,

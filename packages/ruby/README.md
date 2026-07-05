@@ -111,7 +111,7 @@ the `Retry-After` header.
 
 ```ruby
 TaifaMail::Client.new(
-  api_key: "axm_k_...",
+  api_key: "tfm_k_...",
   base_url: "https://govconnect.ke",  # default
   max_retries: 3,                     # default
   timeout: 30                         # seconds, default

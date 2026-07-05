@@ -5,7 +5,7 @@ send notices, confirmations, and bulletins from your institution's official doma
 
     from taifa_mail import TaifaMail
 
-    taifamail = TaifaMail(api_key="axm_k_your_api_key")
+    taifamail = TaifaMail(api_key="tfm_k_your_api_key")
     taifamail.emails.send({
         "from": "hello@yourdomain.com",
         "to": "customer@example.com",

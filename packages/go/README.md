@@ -28,7 +28,7 @@ import (
 )
 
 func main() {
-	client := taifamail.New("axm_k_...")
+	client := taifamail.New("tfm_k_...")
 
 	resp, err := client.Emails.Send(context.Background(), taifamail.SendEmail{
 		From:    taifamail.Addr("hello@yourdomain.com"),
@@ -56,7 +56,7 @@ taifamail.Address{Email: "a@b.io", Name: "Support"}
 
 ```go
 client := taifamail.New(
-	"axm_k_...",
+	"tfm_k_...",
 	taifamail.WithBaseURL("https://govconnect.ke"), // default
 	taifamail.WithMaxRetries(3),                    // default
 	taifamail.WithTimeout(30*time.Second),          // default
