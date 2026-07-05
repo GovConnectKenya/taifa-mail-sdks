@@ -4,15 +4,15 @@
 //! body, multipart upload field name, suppressions envelope parse, webhooks
 //! `is_active` mapping, and 429-retry-then-success.
 
-use axene_mailer::{
-    AddSuppression, Axene, BulkSend, CreateTemplate, SendEmail, UpdateWebhook,
+use taifa_mail::{
+    AddSuppression, TaifaMail, BulkSend, CreateTemplate, SendEmail, UpdateWebhook,
 };
 use serde_json::{json, Value};
 use wiremock::matchers::{body_json, header, method, path, query_param};
 use wiremock::{Mock, MockServer, Request, ResponseTemplate};
 
-async fn client(server: &MockServer) -> Axene {
-    Axene::builder("axm_k_test123")
+async fn client(server: &MockServer) -> TaifaMail {
+    TaifaMail::builder("axm_k_test123")
         .base_url(server.uri())
         .max_retries(3)
         .build()

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>A delivery / open / click / bounce event for a message.</summary>
     public sealed class EmailEvent

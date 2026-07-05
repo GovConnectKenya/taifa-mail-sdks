@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using Axene.Mailer.Internal;
+using TaifaMail.Sdk.Internal;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>
     /// Manage subscriber lists, their contacts, CSV imports, and templated bulk

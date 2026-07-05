@@ -1,14 +1,14 @@
-// Package axene is the official Go client for the Axene Mailer API.
+// Package taifamail is the official Go client for the Taifa Mail API.
 //
-// Axene Mailer is an email marketing and transactional sending platform.
-// This package wraps the REST API at https://mail.axene.io behind a small,
+// Taifa Mail is an email marketing and transactional sending platform.
+// This package wraps the REST API at https://govconnect.ke behind a small,
 // typed client. Construct a client with an API key (it starts with axm_k_)
 // and reach the API through resource fields:
 //
-//	client := axene.New("axm_k_...")
-//	resp, err := client.Emails.Send(ctx, axene.SendEmail{
-//		From:    axene.Addr("hello@yourdomain.com"),
-//		To:      []axene.Address{axene.Addr("customer@example.com")},
+//	client := taifamail.New("axm_k_...")
+//	resp, err := client.Emails.Send(ctx, taifamail.SendEmail{
+//		From:    taifamail.Addr("hello@yourdomain.com"),
+//		To:      []taifamail.Address{taifamail.Addr("customer@example.com")},
 //		Subject: "Your receipt",
 //		HTML:    "<p>Thanks for your order.</p>",
 //	})
@@ -23,4 +23,4 @@
 // Pagination is zero-based: page 0 is the first page. Most list endpoints
 // return a bare slice; suppressions list and webhook deliveries return a
 // Page[T] envelope.
-package axene
+package taifamail

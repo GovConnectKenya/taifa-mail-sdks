@@ -1,24 +1,24 @@
-# @axene/mailer
+# @taifamail/sdk
 
-Official TypeScript / JavaScript SDK for [Axene Mailer](https://axene.io).
-Send receipts, confirmations, and campaigns from your own domain, priced in KES, billed via M-Pesa.
+Official TypeScript / JavaScript SDK for [Taifa Mail](https://govconnect.ke).
+Send receipts, confirmations, and campaigns from your institution's official domain.
 
 Zero runtime dependencies. Works in Node 18+, Bun, Deno, and edge runtimes (anywhere `fetch` exists).
 
 ## Install
 
 ```bash
-npm install @axene/mailer
+npm install @taifamail/sdk
 ```
 
 ## Usage
 
 ```ts
-import { Axene } from '@axene/mailer';
+import { TaifaMail } from '@taifamail/sdk';
 
-const axene = new Axene({ apiKey: process.env.AXENE_API_KEY! });
+const taifamail = new TaifaMail({ apiKey: process.env.TAIFA_MAIL_API_KEY! });
 
-const { id } = await axene.emails.send({
+const { id } = await taifamail.emails.send({
   from: { email: 'hello@yourdomain.com', name: 'Your Shop' },
   to: 'customer@example.com',
   subject: 'Your receipt',
@@ -42,43 +42,43 @@ to: ['a@example.com', { email: 'b@example.com', name: 'Bee' }]
 ### More
 
 ```ts
-await axene.emails.sendBatch([ /* up to your plan's batch limit */ ]);
-const email = await axene.emails.get(id);            // status
-const events = await axene.emails.events(id);         // delivered / opened / clicked / bounced
-await axene.emails.validate('someone@example.com');   // address check
-await axene.domains.list();                           // your sending domains
+await taifamail.emails.sendBatch([ /* up to your plan's batch limit */ ]);
+const email = await taifamail.emails.get(id);            // status
+const events = await taifamail.emails.events(id);         // delivered / opened / clicked / bounced
+await taifamail.emails.validate('someone@example.com');   // address check
+await taifamail.domains.list();                           // your sending domains
 
 // Scheduling (Starter plan and up)
-await axene.emails.send({ from, to, subject, html, sendAt: new Date(Date.now() + 3600_000) });
+await taifamail.emails.send({ from, to, subject, html, sendAt: new Date(Date.now() + 3600_000) });
 ```
 
 ### Errors & retries
 
-Non-2xx responses throw `AxeneError` (`.status`, `.code`, `.message`). The client
+Non-2xx responses throw `TaifaMailError` (`.status`, `.code`, `.message`). The client
 automatically retries `429` and `5xx` with exponential backoff (configurable via
 `maxRetries`).
 
 ```ts
-import { Axene, AxeneError } from '@axene/mailer';
+import { TaifaMail, TaifaMailError } from '@taifamail/sdk';
 try {
-  await axene.emails.send({ /* … */ });
+  await taifamail.emails.send({ /* … */ });
 } catch (e) {
-  if (e instanceof AxeneError) console.error(e.status, e.code, e.message);
+  if (e instanceof TaifaMailError) console.error(e.status, e.code, e.message);
 }
 ```
 
 ### Options
 
 ```ts
-new Axene({
+new TaifaMail({
   apiKey: '…',                       // required, starts with axm_k_
-  baseUrl: 'https://mail.axene.io',  // override if self-hosting
+  baseUrl: 'https://govconnect.ke',  // override if self-hosting
   maxRetries: 3,
   timeoutMs: 30000,
   fetch: customFetch,                // for Node < 18
 });
 ```
 
-Get an API key at [mail.axene.io](https://mail.axene.io). Docs: <https://axene.io/docs/mailer/getting-started/welcome>.
+Get an API key at [govconnect.ke](https://govconnect.ke). Docs: <https://govconnect.ke/docs>.
 
-MIT © Axene Solutions
+MIT © Taifa Mail

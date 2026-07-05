@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>A sender or recipient. Converts implicitly from a bare email string.</summary>
     public sealed class Address

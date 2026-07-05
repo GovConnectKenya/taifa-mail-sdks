@@ -1,24 +1,24 @@
-# axene-mailer (Python)
+# taifa-mail (Python)
 
-Official Python client for [Axene Mailer](https://axene.io). Send receipts,
-confirmations, and campaigns from your own domain, priced in KES, billed via M-Pesa.
+Official Python client for [Taifa Mail](https://govconnect.ke). Send receipts,
+confirmations, and campaigns from your institution's official domain.
 
 Pure standard library: no runtime dependencies. Python 3.8+.
 
 ## Install
 
 ```bash
-pip install axene-mailer
+pip install taifa-mail
 ```
 
 ## Usage
 
 ```python
-from axene_mailer import Axene
+from taifa_mail import TaifaMail
 
-axene = Axene(api_key="axm_k_your_api_key")
+taifamail = TaifaMail(api_key="axm_k_your_api_key")
 
-res = axene.emails.send({
+res = taifamail.emails.send({
     "from": {"email": "hello@yourdomain.com", "name": "Your Shop"},
     "to": "customer@example.com",
     "subject": "Your receipt",
@@ -33,22 +33,22 @@ print("queued", res["id"])
 ### More
 
 ```python
-axene.emails.send_batch([{...}, {...}])      # bare array under the hood
-axene.emails.get(res["id"])                   # status
-axene.emails.validate({...})                  # dry-run: would this send?
-axene.domains.list()                          # your sending domains
+taifamail.emails.send_batch([{...}, {...}])      # bare array under the hood
+taifamail.emails.get(res["id"])                   # status
+taifamail.emails.validate({...})                  # dry-run: would this send?
+taifamail.domains.list()                          # your sending domains
 
 # Scheduling (Starter plan and up)
 from datetime import datetime, timedelta, timezone
-axene.emails.send({..., "send_at": datetime.now(timezone.utc) + timedelta(hours=1)})
+taifamail.emails.send({..., "send_at": datetime.now(timezone.utc) + timedelta(hours=1)})
 ```
 
 ### Errors and retries
 
-Non-2xx responses raise `AxeneError` (`.status`, `.code`, `.args[0]` message).
+Non-2xx responses raise `TaifaMailError` (`.status`, `.code`, `.args[0]` message).
 The client retries 429 and 5xx with exponential backoff (configurable via
 `max_retries`).
 
-Get an API key at [mail.axene.io](https://mail.axene.io). Docs: <https://axene.io/docs/mailer/getting-started/welcome>.
+Get an API key at [govconnect.ke](https://govconnect.ke). Docs: <https://govconnect.ke/docs>.
 
-MIT (c) Axene Solutions
+MIT (c) Taifa Mail

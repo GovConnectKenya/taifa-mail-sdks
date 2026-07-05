@@ -5,11 +5,11 @@ use std::fmt;
 /// Raised for any non-2xx API response, or for a transport failure that
 /// survives all retries.
 ///
-/// Inspect [`AxeneError::status`] and [`AxeneError::code`] to branch on
+/// Inspect [`TaifaMailError::status`] and [`TaifaMailError::code`] to branch on
 /// specific failures (for example a `422` with code `"invalid"`). A `status`
 /// of `0` indicates a transport/network failure with no HTTP response.
 #[derive(Debug, Clone)]
-pub struct AxeneError {
+pub struct TaifaMailError {
     /// HTTP status code. `0` indicates a transport/network failure (no response).
     pub status: u16,
     /// Machine-readable error code from the API body, when present.
@@ -18,7 +18,7 @@ pub struct AxeneError {
     pub message: String,
 }
 
-impl AxeneError {
+impl TaifaMailError {
     /// Build an error with an explicit status, message, and optional code.
     pub fn new(status: u16, message: impl Into<String>, code: Option<String>) -> Self {
         Self {
@@ -38,16 +38,16 @@ impl AxeneError {
     }
 }
 
-impl fmt::Display for AxeneError {
+impl fmt::Display for TaifaMailError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match &self.code {
-            Some(code) => write!(f, "Axene error {} ({}): {}", self.status, code, self.message),
-            None => write!(f, "Axene error {}: {}", self.status, self.message),
+            Some(code) => write!(f, "TaifaMail error {} ({}): {}", self.status, code, self.message),
+            None => write!(f, "TaifaMail error {}: {}", self.status, self.message),
         }
     }
 }
 
-impl std::error::Error for AxeneError {}
+impl std::error::Error for TaifaMailError {}
 
 /// Convenience alias for results returned by the SDK.
-pub type Result<T> = std::result::Result<T, AxeneError>;
+pub type Result<T> = std::result::Result<T, TaifaMailError>;

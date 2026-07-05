@@ -1,4 +1,4 @@
-package axene
+package taifamail
 
 import (
 	"bytes"
@@ -13,10 +13,10 @@ import (
 )
 
 const (
-	defaultBaseURL    = "https://mail.axene.io"
+	defaultBaseURL    = "https://govconnect.ke"
 	defaultMaxRetries = 3
 	defaultTimeout    = 30 * time.Second
-	userAgent         = "axene-mailer-go"
+	userAgent         = "taifa-mail-go"
 )
 
 // transport is the single place that talks to the network. It owns bearer

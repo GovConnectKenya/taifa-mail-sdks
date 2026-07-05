@@ -1,10 +1,22 @@
-# --- Releases (added by Axene release tooling) ------------------------------
-.PHONY: release release-only
-# make release            -> auto-bump patch, tag, GitHub Release, then deploy
-# make release v=0.2.0    -> explicit version
-# make release bump=minor -> or bump=major
-release:
-	VERSION_ARG="$(v)" BUMP="$(or $(bump),patch)" ./scripts/release.sh
-# Tag + GitHub Release without deploying
-release-only:
-	VERSION_ARG="$(v)" BUMP="$(or $(bump),patch)" ./scripts/release.sh --no-deploy
+# --- Taifa Mail SDKs -------------------------------------------------------
+# Per-package releases are tag-driven (see .github/workflows/release.yml).
+# Usage: make release-ts v=0.1.0   (same pattern for every package)
+
+PACKAGES = ts dotnet py java rust ruby php swift
+
+.PHONY: $(addprefix release-,$(PACKAGES)) test
+
+$(addprefix release-,$(PACKAGES)): release-%:
+	./scripts/release.sh $* "$(v)"
+
+# Run every test suite that has its toolchain installed locally.
+test:
+	-cd packages/typescript && npm test
+	-cd packages/python && python -m pytest
+	-cd packages/dotnet && dotnet test tests/TaifaMail.Sdk.Tests.csproj
+	-cd packages/java && ./gradlew test
+	-cd packages/rust && cargo test
+	-cd packages/ruby && rake test
+	-cd packages/php && ./vendor/bin/phpunit
+	-cd packages/swift && swift test
+	-cd packages/go && go test ./...

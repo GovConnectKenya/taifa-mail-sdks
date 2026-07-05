@@ -109,7 +109,7 @@ impl Domains {
             .await
     }
 
-    /// Initiate a transfer of this domain to another Axene account.
+    /// Initiate a transfer of this domain to another TaifaMail account.
     pub async fn transfer(&self, id: &str, params: &TransferDomain) -> Result<DomainTransfer> {
         self.http
             .request_json(

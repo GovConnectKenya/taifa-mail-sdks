@@ -8,17 +8,17 @@ using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Axene.Mailer.Internal
+namespace TaifaMail.Sdk.Internal
 {
     /// <summary>
     /// The single place that talks to the network. Owns authentication, JSON
     /// encoding, retries with backoff, and turning non-2xx responses into
-    /// <see cref="AxeneException"/>. Internal: the public surface is
-    /// <see cref="AxeneMailerClient"/>.
+    /// <see cref="TaifaMailException"/>. Internal: the public surface is
+    /// <see cref="TaifaMailClient"/>.
     /// </summary>
     internal sealed class ApiTransport : IDisposable
     {
-        private const string DefaultBaseUrl = "https://mail.axene.io";
+        private const string DefaultBaseUrl = "https://govconnect.ke";
 
         private static readonly JsonSerializerOptions JsonOpts = new JsonSerializerOptions
         {
@@ -40,7 +40,7 @@ namespace Axene.Mailer.Internal
             _http.BaseAddress ??= new Uri((baseUrl ?? DefaultBaseUrl).TrimEnd('/') + "/");
             _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
             if (!_http.DefaultRequestHeaders.UserAgent.Any())
-                _http.DefaultRequestHeaders.UserAgent.ParseAdd("Axene.Mailer/0.1.1");
+                _http.DefaultRequestHeaders.UserAgent.ParseAdd("TaifaMail.Sdk/0.1.1");
             _maxRetries = Math.Max(1, maxRetries);
         }
 
@@ -66,18 +66,18 @@ namespace Axene.Mailer.Internal
 
                     var text = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
                     if (!res.IsSuccessStatusCode)
-                        throw AxeneException.FromResponse((int)res.StatusCode, text);
+                        throw TaifaMailException.FromResponse((int)res.StatusCode, text);
 
                     return Deserialize<T>(text);
                 }
-                catch (AxeneException) { throw; } // a real API error: do not retry
+                catch (TaifaMailException) { throw; } // a real API error: do not retry
                 catch (Exception ex) when (attempt < _maxRetries)
                 {
                     last = ex; // transport error: retry if attempts remain
                     await Task.Delay(Backoff(null, attempt), ct).ConfigureAwait(false);
                 }
             }
-            throw new AxeneException(0, $"Axene request failed: {last?.Message}", null);
+            throw new TaifaMailException(0, $"TaifaMail request failed: {last?.Message}", null);
         }
 
         /// <summary>
@@ -104,7 +104,7 @@ namespace Axene.Mailer.Internal
 
             var text = await res.Content.ReadAsStringAsync().ConfigureAwait(false);
             if (!res.IsSuccessStatusCode)
-                throw AxeneException.FromResponse((int)res.StatusCode, text);
+                throw TaifaMailException.FromResponse((int)res.StatusCode, text);
 
             return Deserialize<T>(text);
         }

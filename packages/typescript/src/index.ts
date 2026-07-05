@@ -1,14 +1,14 @@
 /**
- * Axene Mailer SDK for TypeScript / JavaScript.
+ * Taifa Mail SDK for TypeScript / JavaScript.
  *
- * Professional email for Africa: send receipts, confirmations, and campaigns
- * from your own domain. Priced in KES, billed via M-Pesa.
+ * Email delivery for Kenyan government ministries, counties, and agencies:
+ * send notices, confirmations, and bulletins from your institution's official domain.
  *
  * @example
  * ```ts
- * import { Axene } from '@axene/mailer';
- * const axene = new Axene({ apiKey: process.env.AXENE_API_KEY! });
- * const { id } = await axene.emails.send({
+ * import { TaifaMail } from '@taifamail/sdk';
+ * const taifamail = new TaifaMail({ apiKey: process.env.TAIFA_MAIL_API_KEY! });
+ * const { id } = await taifamail.emails.send({
  *   from: 'hello@yourdomain.com',
  *   to: 'customer@example.com',
  *   subject: 'Your receipt',
@@ -18,8 +18,8 @@
  *
  * @packageDocumentation
  */
-export { Axene } from './client';
-export { AxeneError } from './errors';
+export { TaifaMail } from './client';
+export { TaifaMailError } from './errors';
 export { Emails } from './resources/emails';
 export { Domains } from './resources/domains';
 export { Contacts } from './resources/contacts';
@@ -27,7 +27,7 @@ export { Suppressions } from './resources/suppressions';
 export { Templates } from './resources/templates';
 export { Webhooks } from './resources/webhooks';
 export type {
-  AxeneOptions,
+  TaifaMailOptions,
   Address,
   Attachment,
   SendEmailParams,

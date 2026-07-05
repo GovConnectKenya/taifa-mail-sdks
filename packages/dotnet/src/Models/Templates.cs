@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>
     /// A reusable email template. <see cref="Variables"/> is derived server-side

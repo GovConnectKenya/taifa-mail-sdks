@@ -6,7 +6,7 @@ import type { HttpTransport } from '../http';
 import { query } from '../internal/query';
 import type { AddSuppressionParams, BulkSuppressionResult, Page, Suppression } from '../types';
 
-/** Accessed as `axene.suppressions`. */
+/** Accessed as `taifamail.suppressions`. */
 export class Suppressions {
   /** @internal */
   constructor(private readonly http: HttpTransport) {}

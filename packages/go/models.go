@@ -1,4 +1,4 @@
-package axene
+package taifamail
 
 // Address is a recipient or sender. Email is required; Name is optional.
 // Use Addr to build one from a bare email string.

@@ -5,7 +5,7 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-from axene_mailer import Axene, AxeneError
+from taifa_mail import TaifaMail, TaifaMailError
 
 
 class _Handler(BaseHTTPRequestHandler):
@@ -61,7 +61,7 @@ class ClientTest(unittest.TestCase):
         self.server.server_close()
 
     def client(self):
-        return Axene(api_key="axm_k_test", base_url=self.base, max_retries=3)
+        return TaifaMail(api_key="axm_k_test", base_url=self.base, max_retries=3)
 
     def test_send_maps_from_and_sets_bearer(self):
         res = self.client().emails.send({
@@ -82,7 +82,7 @@ class ClientTest(unittest.TestCase):
 
     def test_non_2xx_raises(self):
         self.server.statuses = [422]
-        with self.assertRaises(AxeneError) as cm:
+        with self.assertRaises(TaifaMailError) as cm:
             self.client().emails.send({"from": "f@x.co", "to": "a@x.co", "subject": "s"})
         self.assertEqual(cm.exception.status, 422)
         self.assertEqual(cm.exception.code, "invalid")

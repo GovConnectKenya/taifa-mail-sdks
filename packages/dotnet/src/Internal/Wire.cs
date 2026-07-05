@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 
-namespace Axene.Mailer.Internal
+namespace TaifaMail.Sdk.Internal
 {
     /// <summary>
     /// Internal helpers that translate the SDK's ergonomic shapes into the exact

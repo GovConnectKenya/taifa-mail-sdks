@@ -1,4 +1,4 @@
-//! Serde structs for every request and response shape on the Axene Mailer API.
+//! Serde structs for every request and response shape on the Taifa Mail API.
 //!
 //! Wire quirks are honoured here via `#[serde(rename = ...)]`: the sender field
 //! serializes as the literal key `from_`, template bodies map `html`/`text` to

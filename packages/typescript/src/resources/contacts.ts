@@ -18,7 +18,7 @@ import type {
   UpdateListParams,
 } from '../types';
 
-/** Accessed as `axene.contacts`. */
+/** Accessed as `taifamail.contacts`. */
 export class Contacts {
   /** @internal */
   constructor(private readonly http: HttpTransport) {}

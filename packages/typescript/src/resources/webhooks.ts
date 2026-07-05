@@ -14,7 +14,7 @@ import type {
   WebhookDeliveryDetail,
 } from '../types';
 
-/** Accessed as `axene.webhooks`. */
+/** Accessed as `taifamail.webhooks`. */
 export class Webhooks {
   /** @internal */
   constructor(private readonly http: HttpTransport) {}

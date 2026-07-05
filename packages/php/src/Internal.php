@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Axene\Mailer;
+namespace TaifaMail\Sdk;
 
 /**
  * Internal helpers that translate the SDK's ergonomic input into the exact

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>A DNS record the API expects you to publish for a domain.</summary>
     public sealed class DnsRecord

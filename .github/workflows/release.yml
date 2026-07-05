@@ -1,8 +1,8 @@
 name: release
 
 # Per-package releases via tag prefix:
-#   git tag ts-v0.1.0     && git push --tags   -> publishes @axene/mailer to npm
-#   git tag dotnet-v0.1.0 && git push --tags   -> publishes Axene.Mailer to NuGet
+#   git tag ts-v0.1.0     && git push --tags   -> publishes @taifamail/sdk to npm
+#   git tag dotnet-v0.1.0 && git push --tags   -> publishes TaifaMail.Sdk to NuGet
 on:
   push:
     tags:
@@ -52,9 +52,9 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - name: Test
-        run: dotnet test packages/dotnet/tests/Axene.Mailer.Tests.csproj -c Release
+        run: dotnet test packages/dotnet/tests/TaifaMail.Sdk.Tests.csproj -c Release
       - name: Pack
-        run: dotnet pack packages/dotnet/Axene.Mailer.csproj -c Release -o ${{ runner.temp }}/nupkg
+        run: dotnet pack packages/dotnet/TaifaMail.Sdk.csproj -c Release -o ${{ runner.temp }}/nupkg
       - name: NuGet trusted-publishing login
         uses: NuGet/login@v1
         id: login

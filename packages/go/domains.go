@@ -1,4 +1,4 @@
-package axene
+package taifamail
 
 import (
 	"context"
@@ -97,7 +97,7 @@ func (d *Domains) RotateDkim(ctx context.Context, id string) (*DkimRotation, err
 	return &out, nil
 }
 
-// Transfer initiates a transfer of this domain to another Axene account.
+// Transfer initiates a transfer of this domain to another TaifaMail account.
 func (d *Domains) Transfer(ctx context.Context, id string, params TransferParams) (*DomainTransfer, error) {
 	var out DomainTransfer
 	if err := d.http.doRequest(ctx, "POST", "/v1/domains/"+url.PathEscape(id)+"/transfer", params, &out); err != nil {

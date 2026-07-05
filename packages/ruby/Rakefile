@@ -10,7 +10,7 @@ Rake::TestTask.new(:test) do |t|
   t.warning = false
 end
 
-# Releases are tagged externally (the `ruby-v*` tag in the axene-sdks monorepo),
+# Releases are tagged externally (the `ruby-v*` tag in the taifa-mail-sdks monorepo),
 # so the release task only builds the gem and pushes it to RubyGems. Bundler's
 # default git steps (guard_clean, source_control_push) are intentionally skipped
 # because there is no per-gem git repo to tag here.

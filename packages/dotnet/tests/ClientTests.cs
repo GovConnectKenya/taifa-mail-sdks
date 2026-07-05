@@ -5,10 +5,10 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Axene.Mailer;
+using TaifaMail.Sdk;
 using Xunit;
 
-namespace Axene.Mailer.Tests
+namespace TaifaMail.Sdk.Tests
 {
     /// <summary>Captures the outgoing request and returns a scripted sequence of responses.</summary>
     internal sealed class RecordingHandler : HttpMessageHandler
@@ -32,8 +32,8 @@ namespace Axene.Mailer.Tests
 
     public class ClientTests
     {
-        private static AxeneMailerClient Client(RecordingHandler h) =>
-            new AxeneMailerClient("axm_k_test", httpClient: new HttpClient(h));
+        private static TaifaMailClient Client(RecordingHandler h) =>
+            new TaifaMailClient("axm_k_test", httpClient: new HttpClient(h));
 
         [Fact]
         public async Task Send_maps_From_to_from_underscore_and_sets_bearer()
@@ -67,11 +67,11 @@ namespace Axene.Mailer.Tests
         }
 
         [Fact]
-        public async Task Non2xx_throws_AxeneException_with_code()
+        public async Task Non2xx_throws_TaifaMailException_with_code()
         {
             var h = new RecordingHandler(RecordingHandler.Json(
                 (HttpStatusCode)422, "{\"detail\":{\"code\":\"invalid\",\"message\":\"bad from\"}}"));
-            var ex = await Assert.ThrowsAsync<AxeneException>(() =>
+            var ex = await Assert.ThrowsAsync<TaifaMailException>(() =>
                 Client(h).SendAsync(new SendEmail { From = "f@x.co", To = { "a@x.co" }, Subject = "s" }));
             Assert.Equal(422, ex.Status);
             Assert.Equal("invalid", ex.Code);

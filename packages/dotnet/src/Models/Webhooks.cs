@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>A configured webhook endpoint. <see cref="Secret"/> is returned in plaintext.</summary>
     public sealed class Webhook

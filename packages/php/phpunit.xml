@@ -7,7 +7,7 @@
          failOnWarning="true"
          failOnRisky="true">
     <testsuites>
-        <testsuite name="Axene Mailer SDK">
+        <testsuite name="Taifa Mail SDK">
             <directory>tests</directory>
         </testsuite>
     </testsuites>

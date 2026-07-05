@@ -1,3 +1,3 @@
-module github.com/Axene-Solutions/axene-mailer-go
+module github.com/taifa-mail/taifa-mail-go
 
 go 1.21

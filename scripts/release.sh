@@ -2,31 +2,38 @@
 set -euo pipefail
 
 # ============================================================================
-# Release + Deploy
+# Taifa Mail SDKs: per-package release
 # ============================================================================
-# Cuts a new release and ships it:
-#   1. validates a clean tree on the default branch, up to date with origin
-#   2. creates an annotated vX.Y.Z tag and pushes it
-#      -> the tag push triggers .github/workflows/release.yml, which
-#         publishes the GitHub Release with auto-generated notes
-#   3. runs the normal deploy (scripts/deploy.sh)
+# Each package publishes independently via a prefixed git tag; the tag push
+# triggers the matching job in .github/workflows/release.yml, which runs the
+# package tests and publishes to the registry.
 #
 # Usage:
-#   make release              # auto-bump the patch (v0.1.0 -> v0.1.1)
-#   make release v=0.2.0      # explicit version
-#   make release bump=minor   # bump minor; bump=major for major
-#   make release-only         # tag + GitHub Release, no deploy
+#   scripts/release.sh <package> <version>
+#     package: ts | dotnet | py | java | rust | ruby | php | swift
+#     version: X.Y.Z (no leading v)
+#
+# Examples:
+#   scripts/release.sh ts 0.1.0      # -> tag ts-v0.1.0    -> npm
+#   scripts/release.sh py 0.1.0      # -> tag py-v0.1.0    -> PyPI
+#
+# Go has no registry job: its consumers resolve the mirrored repo
+# github.com/taifa-mail/taifa-mail-go directly; tag v<version> there.
 # ============================================================================
 
-YELLOW="\033[38;2;255;209;0m"; GREEN="\033[38;2;72;199;142m"
-RED="\033[38;2;255;85;85m"; DIM="\033[2m"; BOLD="\033[1m"; RESET="\033[0m"
-
-VERSION_ARG="${VERSION_ARG:-}"
-BUMP="${BUMP:-patch}"
-DEPLOY=true
-for a in "$@"; do [ "$a" = "--no-deploy" ] && DEPLOY=false; done
+GREEN="\033[38;2;0;105;0m"; RED="\033[38;2;134;0;0m"
+DIM="\033[2m"; BOLD="\033[1m"; RESET="\033[0m"
 
 die() { printf "\n  ${RED}${BOLD}%s${RESET}\n\n" "$1"; exit 1; }
+
+PKG="${1:-}"
+VERSION="${2:-}"
+case "$PKG" in
+  ts|dotnet|py|java|rust|ruby|php|swift) ;;
+  *) die "usage: scripts/release.sh <ts|dotnet|py|java|rust|ruby|php|swift> <version>" ;;
+esac
+[ -n "$VERSION" ] || die "usage: scripts/release.sh $PKG <version> (e.g. 0.1.0)"
+VERSION="${VERSION#v}"
 
 BRANCH="$(git symbolic-ref --short HEAD 2>/dev/null || echo "")"
 DEFAULT="$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##' || echo main)"
@@ -38,27 +45,10 @@ if BEHIND="$(git rev-list --count "HEAD..origin/$DEFAULT" 2>/dev/null)" && [ "${
   die "Local '$DEFAULT' is $BEHIND commit(s) behind origin. Run 'git pull' first."
 fi
 
-LATEST="$(git tag --list 'v*' --sort=-v:refname | head -n1)"; LATEST="${LATEST:-v0.0.0}"
-if [ -n "$VERSION_ARG" ]; then
-  NEXT="v${VERSION_ARG#v}"
-else
-  IFS=. read -r MA MI PA <<<"${LATEST#v}"
-  case "$BUMP" in
-    major) MA=$((MA+1)); MI=0; PA=0 ;;
-    minor) MI=$((MI+1)); PA=0 ;;
-    patch|*) PA=$((PA+1)) ;;
-  esac
-  NEXT="v${MA}.${MI}.${PA}"
-fi
-git rev-parse "$NEXT" >/dev/null 2>&1 && die "Tag $NEXT already exists."
+TAG="${PKG}-v${VERSION}"
+git rev-parse "$TAG" >/dev/null 2>&1 && die "Tag $TAG already exists."
 
-printf "\n  ${YELLOW}${BOLD}Release${RESET}  ${DIM}%s${RESET}  ${BOLD}->${RESET}  ${GREEN}${BOLD}%s${RESET}\n" "$LATEST" "$NEXT"
-printf "  ${DIM}branch %s · deploy after: %s${RESET}\n\n" "$BRANCH" "$DEPLOY"
-
-git tag -a "$NEXT" -m "Release $NEXT"
-git push origin "$NEXT"
-printf "  ${GREEN}tagged + pushed %s${RESET}  ${DIM}(GitHub Release publishing via Actions)${RESET}\n\n" "$NEXT"
-
-if [ "$DEPLOY" = true ]; then
-  exec "$(dirname "$0")/deploy.sh"
-fi
+printf "\n  ${BOLD}Release${RESET}  ${GREEN}${BOLD}%s${RESET}  ${DIM}(publishes via GitHub Actions)${RESET}\n\n" "$TAG"
+git tag -a "$TAG" -m "Release $TAG"
+git push origin "$TAG"
+printf "  ${GREEN}tagged + pushed %s${RESET}\n\n" "$TAG"

@@ -1,7 +1,7 @@
 {
-  "name": "@axene/mailer",
-  "version": "0.1.1",
-  "description": "Official TypeScript/JavaScript SDK for Axene Mailer: send receipts, confirmations, and campaigns from your own domain. Priced in KES, billed via M-Pesa.",
+  "name": "@taifamail/sdk",
+  "version": "0.1.0",
+  "description": "Official TypeScript/JavaScript SDK for Taifa Mail: email delivery for Kenyan government ministries, counties, and agencies.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -22,12 +22,12 @@
     "test": "vitest run",
     "prepublishOnly": "npm run build"
   },
-  "keywords": ["email", "mailer", "axene", "africa", "kes", "mpesa", "transactional", "smtp", "api"],
-  "homepage": "https://axene.io/docs/mailer/getting-started/welcome",
-  "repository": { "type": "git", "url": "git+https://github.com/Axene-Solutions/axene-sdks.git", "directory": "packages/typescript" },
-  "bugs": { "url": "https://github.com/Axene-Solutions/axene-sdks/issues" },
+  "keywords": ["email", "mailer", "taifa-mail", "kenya", "government", "transactional", "smtp", "api"],
+  "homepage": "https://govconnect.ke/docs",
+  "repository": { "type": "git", "url": "git+https://github.com/taifa-mail/taifa-mail-sdks.git", "directory": "packages/typescript" },
+  "bugs": { "url": "https://github.com/taifa-mail/taifa-mail-sdks/issues" },
   "license": "MIT",
-  "author": "Axene Solutions",
+  "author": "Taifa Mail",
   "publishConfig": { "access": "public", "provenance": true },
   "devDependencies": {
     "tsup": "^8.0.0",

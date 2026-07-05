@@ -1,7 +1,7 @@
-# io.axene:mailer (Java)
+# ke.govconnect:taifa-mail-sdk (Java)
 
-Official Java client for [Axene Mailer](https://axene.io). Send receipts, confirmations,
-and campaigns from your own domain, priced in KES, billed via M-Pesa.
+Official Java client for [Taifa Mail](https://govconnect.ke). Send receipts, confirmations,
+and campaigns from your institution's official domain.
 
 Targets Java 11+. One dependency (Jackson) for JSON.
 
@@ -9,14 +9,14 @@ Targets Java 11+. One dependency (Jackson) for JSON.
 
 Gradle:
 ```kotlin
-implementation("io.axene:mailer:0.1.0")
+implementation("ke.govconnect:taifa-mail-sdk:0.1.0")
 ```
 
 Maven:
 ```xml
 <dependency>
-  <groupId>io.axene</groupId>
-  <artifactId>mailer</artifactId>
+  <groupId>ke.govconnect</groupId>
+  <artifactId>taifa-mail-sdk</artifactId>
   <version>0.1.0</version>
 </dependency>
 ```
@@ -24,11 +24,11 @@ Maven:
 ## Usage
 
 ```java
-import io.axene.mailer.*;
+import ke.govconnect.taifamail.*;
 
-AxeneMailerClient axene = new AxeneMailerClient("axm_k_your_api_key");
+TaifaMailClient taifamail = new TaifaMailClient("axm_k_your_api_key");
 
-SendEmailResult res = axene.send(SendEmail.builder()
+SendEmailResult res = taifamail.send(SendEmail.builder()
     .from("hello@yourdomain.com", "Your Shop")
     .to("customer@example.com")
     .subject("Your receipt")
@@ -42,13 +42,13 @@ System.out.println("queued " + res.id);
 ### More
 
 ```java
-axene.sendBatch(List.of(/* ... */));
-EmailRecord email = axene.get(res.id);              // status
-axene.validate("someone@example.com");               // address check
-List<DomainRecord> domains = axene.listDomains();     // your sending domains
+taifamail.sendBatch(List.of(/* ... */));
+EmailRecord email = taifamail.get(res.id);              // status
+taifamail.validate("someone@example.com");               // address check
+List<DomainRecord> domains = taifamail.listDomains();     // your sending domains
 
 // Scheduling (Starter plan and up)
-axene.send(SendEmail.builder()
+taifamail.send(SendEmail.builder()
     .from("hello@yourdomain.com").to("a@example.com").subject("s")
     .sendAt(java.time.Instant.now().plusSeconds(3600))
     .build());
@@ -56,10 +56,10 @@ axene.send(SendEmail.builder()
 
 ### Errors and retries
 
-Non-2xx responses throw `AxeneException` (`getStatus()`, `getCode()`, `getMessage()`).
+Non-2xx responses throw `TaifaMailException` (`getStatus()`, `getCode()`, `getMessage()`).
 The client retries 429 and 5xx with exponential backoff (configurable via the
 `maxRetries` constructor argument).
 
-Get an API key at [mail.axene.io](https://mail.axene.io). Docs: <https://axene.io/docs/mailer/getting-started/welcome>.
+Get an API key at [govconnect.ke](https://govconnect.ke). Docs: <https://govconnect.ke/docs>.
 
-MIT (c) Axene Solutions
+MIT (c) Taifa Mail

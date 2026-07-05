@@ -5,7 +5,7 @@ require_relative "test_helper"
 class ClientTest < Minitest::Test
   def setup
     @server = MockServer.new
-    @client = Axene::Mailer::Client.new(api_key: "axm_k_test", base_url: @server.base_url, max_retries: 3)
+    @client = TaifaMail::Client.new(api_key: "axm_k_test", base_url: @server.base_url, max_retries: 3)
   end
 
   def teardown
@@ -151,7 +151,7 @@ class ClientTest < Minitest::Test
 
   def test_error_mapping_from_detail_object
     @server.enqueue(status: 400, body: { detail: { code: "invalid", message: "bad input" } })
-    err = assert_raises(Axene::Mailer::Error) { @client.emails.list }
+    err = assert_raises(TaifaMail::Error) { @client.emails.list }
     assert_equal 400, err.status
     assert_equal "invalid", err.code
     assert_equal "bad input", err.message

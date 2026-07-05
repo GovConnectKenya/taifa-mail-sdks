@@ -1,4 +1,4 @@
-//! The Axene client. Composes the HTTP transport with the resource handles.
+//! The TaifaMail client. Composes the HTTP transport with the resource handles.
 
 use std::time::Duration;
 
@@ -9,17 +9,17 @@ use crate::resources::{Contacts, Domains, Emails, Suppressions, Templates, Webho
 const DEFAULT_TIMEOUT_SECS: u64 = 30;
 const DEFAULT_MAX_RETRIES: u32 = 3;
 
-/// Builder for [`Axene`]. Construct with [`Axene::builder`].
+/// Builder for [`TaifaMail`]. Construct with [`TaifaMail::builder`].
 #[derive(Debug, Clone)]
-pub struct AxeneBuilder {
+pub struct TaifaMailBuilder {
     api_key: String,
     base_url: Option<String>,
     max_retries: u32,
     timeout: Duration,
 }
 
-impl AxeneBuilder {
-    /// Override the API base URL. Defaults to `https://mail.axene.io`.
+impl TaifaMailBuilder {
+    /// Override the API base URL. Defaults to `https://govconnect.ke`.
     pub fn base_url(mut self, base_url: impl Into<String>) -> Self {
         self.base_url = Some(base_url.into());
         self
@@ -38,9 +38,9 @@ impl AxeneBuilder {
     }
 
     /// Build the client.
-    pub fn build(self) -> Result<Axene> {
+    pub fn build(self) -> Result<TaifaMail> {
         let http = HttpTransport::new(self.api_key, self.base_url, self.max_retries, self.timeout)?;
-        Ok(Axene {
+        Ok(TaifaMail {
             emails: Emails::new(http.clone()),
             domains: Domains::new(http.clone()),
             contacts: Contacts::new(http.clone()),
@@ -51,15 +51,15 @@ impl AxeneBuilder {
     }
 }
 
-/// Axene Mailer API client.
+/// Taifa Mail API client.
 ///
 /// # Example
 ///
 /// ```no_run
-/// use axene_mailer::{Axene, SendEmail};
+/// use taifa_mail::{TaifaMail, SendEmail};
 ///
-/// # async fn run() -> Result<(), axene_mailer::AxeneError> {
-/// let client = Axene::new("axm_k_...")?;
+/// # async fn run() -> Result<(), taifa_mail::TaifaMailError> {
+/// let client = TaifaMail::new("axm_k_...")?;
 /// let message = SendEmail::builder("hello@yourdomain.com", "customer@example.com", "Your receipt")
 ///     .html("<p>Thanks for your order.</p>")
 ///     .build();
@@ -69,7 +69,7 @@ impl AxeneBuilder {
 /// # }
 /// ```
 #[derive(Debug, Clone)]
-pub struct Axene {
+pub struct TaifaMail {
     emails: Emails,
     domains: Domains,
     contacts: Contacts,
@@ -78,7 +78,7 @@ pub struct Axene {
     webhooks: Webhooks,
 }
 
-impl Axene {
+impl TaifaMail {
     /// Build a client with the default base URL, retries, and timeout.
     ///
     /// The API key must start with `axm_k_`.
@@ -87,8 +87,8 @@ impl Axene {
     }
 
     /// Start configuring a client.
-    pub fn builder(api_key: impl Into<String>) -> AxeneBuilder {
-        AxeneBuilder {
+    pub fn builder(api_key: impl Into<String>) -> TaifaMailBuilder {
+        TaifaMailBuilder {
             api_key: api_key.into(),
             base_url: None,
             max_retries: DEFAULT_MAX_RETRIES,

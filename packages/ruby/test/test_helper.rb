@@ -3,7 +3,7 @@
 require "minitest/autorun"
 require "socket"
 require "json"
-require "axene/mailer"
+require "taifa_mail"
 
 # A tiny in-process HTTP server backed by a raw TCPServer so the tests have zero
 # external gem dependencies (no WebMock). Each instance records the requests it

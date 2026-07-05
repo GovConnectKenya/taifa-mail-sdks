@@ -2,7 +2,7 @@
 //!
 //! Owns authentication (bearer), JSON encode/decode, retries with backoff on
 //! `429`/`5xx` (honouring `Retry-After`), multipart upload, and turning non-2xx
-//! responses into [`AxeneError`]. Resources depend on this, not on `reqwest`
+//! responses into [`TaifaMailError`]. Resources depend on this, not on `reqwest`
 //! directly.
 
 use std::time::Duration;
@@ -12,10 +12,10 @@ use serde::de::DeserializeOwned;
 use serde::Serialize;
 use serde_json::Value;
 
-use crate::error::{AxeneError, Result};
+use crate::error::{TaifaMailError, Result};
 
-const DEFAULT_BASE: &str = "https://mail.axene.io";
-const USER_AGENT: &str = concat!("axene-mailer-rust/", env!("CARGO_PKG_VERSION"));
+const DEFAULT_BASE: &str = "https://govconnect.ke";
+const USER_AGENT: &str = concat!("taifa-mail-rust/", env!("CARGO_PKG_VERSION"));
 
 /// The network transport shared by every resource.
 #[derive(Debug, Clone)]
@@ -35,14 +35,14 @@ impl HttpTransport {
         timeout: Duration,
     ) -> Result<Self> {
         if api_key.is_empty() {
-            return Err(AxeneError::transport("Axene: `api_key` is required."));
+            return Err(TaifaMailError::transport("TaifaMail: `api_key` is required."));
         }
         let base = base_url.unwrap_or_else(|| DEFAULT_BASE.to_string());
         let base = base.trim_end_matches('/').to_string();
         let client = Client::builder()
             .timeout(timeout)
             .build()
-            .map_err(|e| AxeneError::transport(format!("failed to build HTTP client: {e}")))?;
+            .map_err(|e| TaifaMailError::transport(format!("failed to build HTTP client: {e}")))?;
         Ok(Self {
             client,
             api_key,
@@ -84,7 +84,7 @@ impl HttpTransport {
         body: Option<&B>,
     ) -> Result<T> {
         let url = format!("{}{}", self.base_url, path);
-        let mut last_error: Option<AxeneError> = None;
+        let mut last_error: Option<TaifaMailError> = None;
 
         for attempt in 1..=self.max_retries {
             let mut builder = self
@@ -108,8 +108,8 @@ impl HttpTransport {
                     return decode(res).await;
                 }
                 Err(err) => {
-                    last_error = Some(AxeneError::transport(format!(
-                        "Axene request failed: {err}"
+                    last_error = Some(TaifaMailError::transport(format!(
+                        "TaifaMail request failed: {err}"
                     )));
                     if attempt < self.max_retries {
                         tokio::time::sleep(backoff(None, attempt)).await;
@@ -120,7 +120,7 @@ impl HttpTransport {
         }
 
         Err(last_error
-            .unwrap_or_else(|| AxeneError::transport("Axene request failed: no attempts made")))
+            .unwrap_or_else(|| TaifaMailError::transport("TaifaMail request failed: no attempts made")))
     }
 
     /// Upload a single file as `multipart/form-data` under the field `file`.
@@ -145,7 +145,7 @@ impl HttpTransport {
             .multipart(form)
             .send()
             .await
-            .map_err(|e| AxeneError::transport(format!("Axene upload failed: {e}")))?;
+            .map_err(|e| TaifaMailError::transport(format!("TaifaMail upload failed: {e}")))?;
         decode(res).await
     }
 }
@@ -180,31 +180,31 @@ fn backoff(res: Option<&Response>, attempt: u32) -> Duration {
 }
 
 /// Used only to record the last status when a retry loop exhausts.
-fn error_placeholder(status: StatusCode) -> AxeneError {
-    AxeneError::new(
+fn error_placeholder(status: StatusCode) -> TaifaMailError {
+    TaifaMailError::new(
         status.as_u16(),
-        format!("Axene request failed ({})", status.as_u16()),
+        format!("TaifaMail request failed ({})", status.as_u16()),
         None,
     )
 }
 
-/// Decode a response: success bodies parse into `T`, errors map to [`AxeneError`].
+/// Decode a response: success bodies parse into `T`, errors map to [`TaifaMailError`].
 async fn decode<T: DeserializeOwned>(res: Response) -> Result<T> {
     let status = res.status();
     let bytes = res
         .bytes()
         .await
-        .map_err(|e| AxeneError::transport(format!("failed to read response body: {e}")))?;
+        .map_err(|e| TaifaMailError::transport(format!("failed to read response body: {e}")))?;
 
     if status.is_success() {
         if bytes.is_empty() {
             // 204 No Content, or an empty body for a `()`/unit decode.
             return serde_json::from_slice(b"{}").map_err(|e| {
-                AxeneError::transport(format!("failed to decode empty body: {e}"))
+                TaifaMailError::transport(format!("failed to decode empty body: {e}"))
             });
         }
         return serde_json::from_slice(&bytes).map_err(|e| {
-            AxeneError::transport(format!("failed to decode response: {e}"))
+            TaifaMailError::transport(format!("failed to decode response: {e}"))
         });
     }
 
@@ -212,7 +212,7 @@ async fn decode<T: DeserializeOwned>(res: Response) -> Result<T> {
 }
 
 /// Map the API's `{ detail: { code, message } }` (or string) into an error.
-fn to_error(status: u16, bytes: &[u8]) -> AxeneError {
+fn to_error(status: u16, bytes: &[u8]) -> TaifaMailError {
     let payload: Option<Value> = serde_json::from_slice(bytes).ok();
     let detail = payload.as_ref().and_then(|p| p.get("detail"));
 
@@ -228,9 +228,9 @@ fn to_error(status: u16, bytes: &[u8]) -> AxeneError {
         }
     }
 
-    AxeneError::new(
+    TaifaMailError::new(
         status,
-        message.unwrap_or_else(|| format!("Axene request failed ({status})")),
+        message.unwrap_or_else(|| format!("TaifaMail request failed ({status})")),
         code,
     )
 }

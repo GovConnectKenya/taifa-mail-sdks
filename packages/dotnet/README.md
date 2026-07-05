@@ -1,7 +1,7 @@
-# Axene.Mailer
+# TaifaMail.Sdk
 
-Official .NET client for [Axene Mailer](https://axene.io). Send receipts, confirmations,
-and campaigns from your own domain, priced in KES, billed via M-Pesa.
+Official .NET client for [Taifa Mail](https://govconnect.ke). Send receipts, confirmations,
+and campaigns from your institution's official domain.
 
 Targets `netstandard2.0` and `net8.0`, so it works from .NET Framework, .NET Core,
 .NET 8, and Unity.
@@ -9,17 +9,17 @@ Targets `netstandard2.0` and `net8.0`, so it works from .NET Framework, .NET Cor
 ## Install
 
 ```bash
-dotnet add package Axene.Mailer
+dotnet add package TaifaMail.Sdk
 ```
 
 ## Usage
 
 ```csharp
-using Axene.Mailer;
+using TaifaMail.Sdk;
 
-var axene = new AxeneMailerClient("axm_k_your_api_key");
+var taifamail = new TaifaMailClient("axm_k_your_api_key");
 
-var result = await axene.SendAsync(new SendEmail
+var result = await taifamail.SendAsync(new SendEmail
 {
     From = new Address("hello@yourdomain.com", "Your Shop"),
     To = { "customer@example.com" },
@@ -36,12 +36,12 @@ Console.WriteLine($"queued {result.Id}");
 ### More
 
 ```csharp
-await axene.SendBatchAsync(new[] { /* … */ });
-var email = await axene.GetAsync(result.Id);          // status
-await axene.ValidateAsync("someone@example.com");      // address check
+await taifamail.SendBatchAsync(new[] { /* … */ });
+var email = await taifamail.GetAsync(result.Id);          // status
+await taifamail.ValidateAsync("someone@example.com");      // address check
 
 // Scheduling (Starter plan and up)
-await axene.SendAsync(new SendEmail { /* … */, SendAt = DateTimeOffset.UtcNow.AddHours(1) });
+await taifamail.SendAsync(new SendEmail { /* … */, SendAt = DateTimeOffset.UtcNow.AddHours(1) });
 ```
 
 ### Dependency injection
@@ -51,16 +51,16 @@ Pass your own `HttpClient` (e.g. from `IHttpClientFactory`):
 ```csharp
 services.AddHttpClient();
 services.AddSingleton(sp =>
-    new AxeneMailerClient(
-        apiKey: config["Axene:ApiKey"]!,
+    new TaifaMailClient(
+        apiKey: config["TaifaMail:ApiKey"]!,
         httpClient: sp.GetRequiredService<IHttpClientFactory>().CreateClient()));
 ```
 
 ### Errors & retries
 
-Non-2xx responses throw `AxeneException` (`.Status`, `.Code`, `.Message`). The client
+Non-2xx responses throw `TaifaMailException` (`.Status`, `.Code`, `.Message`). The client
 retries `429` and `5xx` with exponential backoff (configurable via `maxRetries`).
 
-Get an API key at [mail.axene.io](https://mail.axene.io). Docs: <https://axene.io/docs/mailer/getting-started/welcome>.
+Get an API key at [govconnect.ke](https://govconnect.ke). Docs: <https://govconnect.ke/docs>.
 
-MIT © Axene Solutions
+MIT © Taifa Mail

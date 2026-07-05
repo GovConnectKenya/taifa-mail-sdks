@@ -1,1 +1,1 @@
-rootProject.name = "mailer"
+rootProject.name = "taifa-mail-sdk"

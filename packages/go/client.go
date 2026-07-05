@@ -1,4 +1,4 @@
-package axene
+package taifamail
 
 import (
 	"net/http"
@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-// Client is the Axene Mailer API client. Construct it with New and reach the
+// Client is the Taifa Mail API client. Construct it with New and reach the
 // API through its resource fields. Client is safe for concurrent use.
 type Client struct {
 	// Emails sends, searches, schedules, and inspects messages.
@@ -28,7 +28,7 @@ type Client struct {
 // Option configures a Client. Pass options to New.
 type Option func(*transport)
 
-// WithBaseURL overrides the API base URL (default https://mail.axene.io).
+// WithBaseURL overrides the API base URL (default https://govconnect.ke).
 func WithBaseURL(baseURL string) Option {
 	return func(t *transport) {
 		t.baseURL = strings.TrimRight(baseURL, "/")

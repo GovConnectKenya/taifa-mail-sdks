@@ -1,10 +1,16 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Axene Mailer API (public)",
-    "description": "Email sending platform by Axene Solutions",
+    "title": "Taifa Mail API (public)",
+    "description": "Email sending platform by Taifa Mail",
     "version": "1.0.0"
   },
+  "servers": [
+    {
+      "url": "https://govconnect.ke",
+      "description": "Taifa Mail production"
+    }
+  ],
   "paths": {
     "/v1/domains/": {
       "get": {
@@ -91,7 +97,7 @@
           "domains"
         ],
         "summary": "Check Domain Availability Endpoint",
-        "description": "Eager check used by the add-domain UI: looks up axene-verify TXTs in\npublic DNS and tells the caller whether the domain is free to claim on\nthis account.\n\nResponse shape:\n    {\n        \"available\": bool,\n        \"reason\": null | \"already_on_this_account\" | \"in_use_by_other_account\" | \"stale_records_detected\",\n        \"detail\": str | null,   # only when available=False\n        \"stale_tokens\": int | null  # only when reason == \"stale_records_detected\"\n    }",
+        "description": "Eager check used by the add-domain UI: looks up taifamail-verify TXTs in\npublic DNS and tells the caller whether the domain is free to claim on\nthis account.\n\nResponse shape:\n    {\n        \"available\": bool,\n        \"reason\": null | \"already_on_this_account\" | \"in_use_by_other_account\" | \"stale_records_detected\",\n        \"detail\": str | null,   # only when available=False\n        \"stale_tokens\": int | null  # only when reason == \"stale_records_detected\"\n    }",
         "operationId": "check_domain_availability_endpoint_v1_domains_check_availability_get",
         "security": [
           {
@@ -712,7 +718,7 @@
           "domains"
         ],
         "summary": "Initiate Domain Transfer Endpoint",
-        "description": "Begin a source-initiated transfer of this domain to another account.\n\nRuns the hard preconditions (no active transfer, no in-flight broadcasts\nor scheduled emails, target must be an Axene user), then emails the target\na 7-day accept link. Ownership does not move until the target accepts and\nthe 24-hour cool-off elapses.",
+        "description": "Begin a source-initiated transfer of this domain to another account.\n\nRuns the hard preconditions (no active transfer, no in-flight broadcasts\nor scheduled emails, target must be an TaifaMail user), then emails the target\na 7-day accept link. Ownership does not move until the target accepts and\nthe 24-hour cool-off elapses.",
         "operationId": "initiate_domain_transfer_endpoint_v1_domains__domain_id__transfer_post",
         "security": [
           {
@@ -1133,7 +1139,7 @@
           "emails"
         ],
         "summary": "Search Emails",
-        "description": "Search emails by recipient, sender, subject, status, or tags.\n\nThe free-text `q` parameter accepts inline tokens that translate to\nstructured filters:\n  to:gmail.com        : substring match on recipient list\n  from:hello@axene.io : substring match on from_address\n  status:bounced      : exact status (overrides ?status= if both set)\n  domain:axene.io     : substring match on from_address (sending domain)\n  tag:welcome         : exact tag match\nAny remaining whitespace-separated tokens fall back to free-text ILIKE\nacross from / subject / to.",
+        "description": "Search emails by recipient, sender, subject, status, or tags.\n\nThe free-text `q` parameter accepts inline tokens that translate to\nstructured filters:\n  to:gmail.com        : substring match on recipient list\n  from:hello@govconnect.ke : substring match on from_address\n  status:bounced      : exact status (overrides ?status= if both set)\n  domain:govconnect.ke     : substring match on from_address (sending domain)\n  tag:welcome         : exact tag match\nAny remaining whitespace-separated tokens fall back to free-text ILIKE\nacross from / subject / to.",
         "operationId": "search_emails_v1_emails_search_get",
         "security": [
           {

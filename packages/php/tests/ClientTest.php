@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Axene\Mailer\Tests;
+namespace TaifaMail\Sdk\Tests;
 
-use Axene\Mailer\AxeneException;
-use Axene\Mailer\Client;
+use TaifaMail\Sdk\TaifaMailException;
+use TaifaMail\Sdk\Client;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -221,7 +221,7 @@ final class ClientTest extends TestCase
         $this->assertCount(2, $this->history, 'should have retried once');
     }
 
-    public function testMapsErrorEnvelopeToAxeneException(): void
+    public function testMapsErrorEnvelopeToTaifaMailException(): void
     {
         $client = $this->clientWith([
             $this->jsonResponse(422, ['detail' => ['code' => 'unverified_sender', 'message' => 'Sender not verified']]),
@@ -229,8 +229,8 @@ final class ClientTest extends TestCase
 
         try {
             $client->emails->send(['from' => 'a@x.io', 'to' => 'b@x.io', 'subject' => 'Hi']);
-            $this->fail('expected AxeneException');
-        } catch (AxeneException $e) {
+            $this->fail('expected TaifaMailException');
+        } catch (TaifaMailException $e) {
             $this->assertSame(422, $e->getStatus());
             $this->assertSame('unverified_sender', $e->getCode());
             $this->assertSame('Sender not verified', $e->getMessage());

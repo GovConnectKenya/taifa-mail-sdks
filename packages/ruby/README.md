@@ -1,6 +1,6 @@
-# axene-mailer (Ruby)
+# taifa-mail (Ruby)
 
-Ruby SDK for the [Axene Mailer](https://axene.io) API. Send email, manage
+Ruby SDK for the [Taifa Mail](https://govconnect.ke) API. Send email, manage
 domains, contacts, suppressions, templates, and webhooks. Zero runtime
 dependencies (standard library only). Ruby 3.0+.
 
@@ -8,21 +8,21 @@ dependencies (standard library only). Ruby 3.0+.
 
 ```ruby
 # Gemfile
-gem "axene-mailer"
+gem "taifa-mail"
 ```
 
 ```sh
 bundle install
 # or
-gem install axene-mailer
+gem install taifa-mail
 ```
 
 ## Quickstart
 
 ```ruby
-require "axene/mailer"
+require "taifa_mail"
 
-client = Axene::Mailer::Client.new(api_key: ENV.fetch("AXENE_API_KEY"))
+client = TaifaMail::Client.new(api_key: ENV.fetch("TAIFA_MAIL_API_KEY"))
 
 # Send a single email. A bare string is sugar for { email: ... }.
 result = client.emails.send(
@@ -93,12 +93,12 @@ client.webhooks.update(hook[:id], is_active: false)
 
 ### Errors
 
-Non-2xx responses raise `Axene::Mailer::Error`:
+Non-2xx responses raise `TaifaMail::Error`:
 
 ```ruby
 begin
   client.emails.get("nope")
-rescue Axene::Mailer::Error => e
+rescue TaifaMail::Error => e
   warn "#{e.status} #{e.code}: #{e.message}"
 end
 ```
@@ -110,9 +110,9 @@ the `Retry-After` header.
 ### Configuration
 
 ```ruby
-Axene::Mailer::Client.new(
+TaifaMail::Client.new(
   api_key: "axm_k_...",
-  base_url: "https://mail.axene.io",  # default
+  base_url: "https://govconnect.ke",  # default
   max_retries: 3,                     # default
   timeout: 30                         # seconds, default
 )

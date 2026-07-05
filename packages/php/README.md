@@ -1,8 +1,7 @@
-# Axene Mailer PHP SDK
+# Taifa Mail PHP SDK
 
-Official PHP client for the [Axene Mailer](https://mail.axene.io) API. Email
-marketing and transactional email for Africa, with KES pricing and M-Pesa
-billing.
+Official PHP client for the [Taifa Mail](https://govconnect.ke) API. Bulk and
+transactional email for Kenyan government ministries, counties, and agencies.
 
 ## Requirements
 
@@ -12,7 +11,7 @@ billing.
 ## Install
 
 ```bash
-composer require axene/mailer
+composer require taifamail/sdk
 ```
 
 ## Quickstart
@@ -22,13 +21,13 @@ composer require axene/mailer
 
 require 'vendor/autoload.php';
 
-use Axene\Mailer\Client;
-use Axene\Mailer\AxeneException;
+use TaifaMail\Sdk\Client;
+use TaifaMail\Sdk\TaifaMailException;
 
-$axene = new Client(getenv('AXENE_API_KEY')); // key starts with axm_k_
+$taifamail = new Client(getenv('TAIFA_MAIL_API_KEY')); // key starts with axm_k_
 
 try {
-    $result = $axene->emails->send([
+    $result = $taifamail->emails->send([
         'from' => 'hello@yourdomain.com',
         'to' => 'customer@example.com',
         'subject' => 'Your receipt',
@@ -36,7 +35,7 @@ try {
     ]);
 
     echo $result['id'];
-} catch (AxeneException $e) {
+} catch (TaifaMailException $e) {
     // $e->getStatus() is the HTTP status; $e->getCode() is the API error code.
     fwrite(STDERR, $e->getStatus() . ' ' . $e->getMessage() . "\n");
 }
@@ -45,8 +44,8 @@ try {
 ### Configuration
 
 ```php
-$axene = new Client('axm_k_...', [
-    'baseUrl' => 'https://mail.axene.io', // default
+$taifamail = new Client('axm_k_...', [
+    'baseUrl' => 'https://govconnect.ke', // default
     'maxRetries' => 3,                    // 429/5xx retries with backoff
     'timeout' => 30,                      // seconds
 ]);
@@ -58,7 +57,7 @@ Anywhere an address is expected (`from`, `to`, `cc`, `bcc`, `replyTo`) you can
 pass either a bare string or an array. A string is sugar for `['email' => ...]`.
 
 ```php
-$axene->emails->send([
+$taifamail->emails->send([
     'from' => ['email' => 'hello@yourdomain.com', 'name' => 'Acme'],
     'to' => ['a@example.com', ['email' => 'b@example.com', 'name' => 'B']],
     'subject' => 'Hi',
@@ -76,38 +75,38 @@ matching the API. Pagination is **zero-based** (`page = 0` is the first page).
 ### Emails
 
 ```php
-$axene->emails->send($message);
-$axene->emails->sendBatch([$messageA, $messageB]);
-$axene->emails->validate($message);          // dry run, never sends
-$axene->emails->list(['status' => 'sent', 'page' => 0, 'limit' => 20]);
-$axene->emails->get($id);
-$axene->emails->events($id);
-$axene->emails->retry($id);
-$axene->emails->search(['q' => 'to:user@x.io status:bounced']);
-$axene->emails->listScheduled();
-$axene->emails->cancelScheduled($id);
-$axene->emails->sendScheduledNow($id);
-$axene->emails->updates('2026-06-13T00:00:00Z'); // since (required)
-$axene->emails->getSavedSearches();
-$axene->emails->setSavedSearches($searches);
+$taifamail->emails->send($message);
+$taifamail->emails->sendBatch([$messageA, $messageB]);
+$taifamail->emails->validate($message);          // dry run, never sends
+$taifamail->emails->list(['status' => 'sent', 'page' => 0, 'limit' => 20]);
+$taifamail->emails->get($id);
+$taifamail->emails->events($id);
+$taifamail->emails->retry($id);
+$taifamail->emails->search(['q' => 'to:user@x.io status:bounced']);
+$taifamail->emails->listScheduled();
+$taifamail->emails->cancelScheduled($id);
+$taifamail->emails->sendScheduledNow($id);
+$taifamail->emails->updates('2026-06-13T00:00:00Z'); // since (required)
+$taifamail->emails->getSavedSearches();
+$taifamail->emails->setSavedSearches($searches);
 ```
 
 ### Domains
 
 ```php
-$axene->domains->list();
-$axene->domains->create('mail.yourdomain.com');
-$axene->domains->get($id);
-$axene->domains->delete($id);
-$axene->domains->verify($id);
-$axene->domains->health($id);
-$axene->domains->diagnose($id);
-$axene->domains->mxStatus($id);
-$axene->domains->publishedRecords($id);
-$axene->domains->rotateDkim($id);
-$axene->domains->transfer($id, ['targetEmail' => 'new@owner.io', 'note' => 'handover']);
-$axene->domains->checkAvailability('yourdomain.com');
-$axene->domains->check('yourdomain.com');
+$taifamail->domains->list();
+$taifamail->domains->create('mail.yourdomain.com');
+$taifamail->domains->get($id);
+$taifamail->domains->delete($id);
+$taifamail->domains->verify($id);
+$taifamail->domains->health($id);
+$taifamail->domains->diagnose($id);
+$taifamail->domains->mxStatus($id);
+$taifamail->domains->publishedRecords($id);
+$taifamail->domains->rotateDkim($id);
+$taifamail->domains->transfer($id, ['targetEmail' => 'new@owner.io', 'note' => 'handover']);
+$taifamail->domains->checkAvailability('yourdomain.com');
+$taifamail->domains->check('yourdomain.com');
 ```
 
 > Advanced domain features (NS provider, BIMI, Domain Connect) are not yet
@@ -116,15 +115,15 @@ $axene->domains->check('yourdomain.com');
 ### Contacts
 
 ```php
-$axene->contacts->listLists();
-$axene->contacts->createList(['name' => 'Newsletter', 'iconSeed' => 'abc']);
-$axene->contacts->getList($listId, ['page' => 0, 'limit' => 50]);
-$axene->contacts->updateList($listId, ['name' => 'Renamed']);
-$axene->contacts->deleteList($listId);
-$axene->contacts->addContact($listId, ['email' => 'a@x.io', 'name' => 'A']);
-$axene->contacts->removeContact($listId, $contactId);
-$axene->contacts->uploadCsv($listId, file_get_contents('contacts.csv'), 'contacts.csv');
-$axene->contacts->bulkSend($listId, [
+$taifamail->contacts->listLists();
+$taifamail->contacts->createList(['name' => 'Newsletter', 'iconSeed' => 'abc']);
+$taifamail->contacts->getList($listId, ['page' => 0, 'limit' => 50]);
+$taifamail->contacts->updateList($listId, ['name' => 'Renamed']);
+$taifamail->contacts->deleteList($listId);
+$taifamail->contacts->addContact($listId, ['email' => 'a@x.io', 'name' => 'A']);
+$taifamail->contacts->removeContact($listId, $contactId);
+$taifamail->contacts->uploadCsv($listId, file_get_contents('contacts.csv'), 'contacts.csv');
+$taifamail->contacts->bulkSend($listId, [
     'senderAddressId' => 'sa_1',
     'subject' => 'Hello {{name}}',
     'html' => '<p>Hi {{name}}</p>',
@@ -134,39 +133,39 @@ $axene->contacts->bulkSend($listId, [
 ### Suppressions
 
 ```php
-$axene->suppressions->list(['page' => 0, 'limit' => 50, 'search' => 'x.io']);
-$axene->suppressions->add(['email' => 'bounce@x.io', 'reason' => 'manual']);
-$axene->suppressions->bulkUpload(file_get_contents('list.txt'), 'list.txt');
-$axene->suppressions->remove($id);
+$taifamail->suppressions->list(['page' => 0, 'limit' => 50, 'search' => 'x.io']);
+$taifamail->suppressions->add(['email' => 'bounce@x.io', 'reason' => 'manual']);
+$taifamail->suppressions->bulkUpload(file_get_contents('list.txt'), 'list.txt');
+$taifamail->suppressions->remove($id);
 ```
 
 ### Templates
 
 ```php
-$axene->templates->list();
-$axene->templates->create(['name' => 'Welcome', 'html' => '<p>{{name}}</p>']);
-$axene->templates->get($id);
-$axene->templates->update($id, ['subject' => 'New subject']);
-$axene->templates->delete($id);
-$axene->templates->duplicate($id);
+$taifamail->templates->list();
+$taifamail->templates->create(['name' => 'Welcome', 'html' => '<p>{{name}}</p>']);
+$taifamail->templates->get($id);
+$taifamail->templates->update($id, ['subject' => 'New subject']);
+$taifamail->templates->delete($id);
+$taifamail->templates->duplicate($id);
 ```
 
 ### Webhooks
 
 ```php
-$axene->webhooks->list();
-$axene->webhooks->create(['url' => 'https://x.io/hook', 'events' => ['email.delivered']]);
-$axene->webhooks->update($id, ['isActive' => false]);
-$axene->webhooks->delete($id);
-$axene->webhooks->test($id);
-$axene->webhooks->listDeliveries($id, ['page' => 0, 'limit' => 20]);
-$axene->webhooks->getDelivery($id, $deliveryId);
+$taifamail->webhooks->list();
+$taifamail->webhooks->create(['url' => 'https://x.io/hook', 'events' => ['email.delivered']]);
+$taifamail->webhooks->update($id, ['isActive' => false]);
+$taifamail->webhooks->delete($id);
+$taifamail->webhooks->test($id);
+$taifamail->webhooks->listDeliveries($id, ['page' => 0, 'limit' => 20]);
+$taifamail->webhooks->getDelivery($id, $deliveryId);
 ```
 
 ## Errors
 
 Every non-2xx response (and any transport failure that survives retries) throws
-`Axene\Mailer\AxeneException`:
+`TaifaMail\Sdk\TaifaMailException`:
 
 - `getStatus(): int` the HTTP status (`0` for a network failure)
 - `getCode(): ?string` the machine-readable API error code, when present

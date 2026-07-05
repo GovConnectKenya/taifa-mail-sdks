@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Axene\Mailer\Resources;
+namespace TaifaMail\Sdk\Resources;
 
-use Axene\Mailer\Internal;
-use Axene\Mailer\Transport;
+use TaifaMail\Sdk\Internal;
+use TaifaMail\Sdk\Transport;
 
 /**
  * The `contacts` resource: manage subscriber lists, their contacts, CSV

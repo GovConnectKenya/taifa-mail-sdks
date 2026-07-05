@@ -4,9 +4,9 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Axene.Mailer.Internal;
+using TaifaMail.Sdk.Internal;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>
     /// Register, verify, inspect, and transfer sending domains. Accessed as
@@ -58,7 +58,7 @@ namespace Axene.Mailer
         public Task<DkimRotation> RotateDkimAsync(string id, CancellationToken ct = default)
             => _transport.RequestAsync<DkimRotation>(HttpMethod.Post, $"v1/domains/{Uri.EscapeDataString(id)}/rotate-dkim", null, ct);
 
-        /// <summary>Initiate a transfer of this domain to another Axene account.</summary>
+        /// <summary>Initiate a transfer of this domain to another TaifaMail account.</summary>
         public Task<DomainTransfer> TransferAsync(string id, string targetEmail, string? note = null, CancellationToken ct = default)
             => _transport.RequestAsync<DomainTransfer>(HttpMethod.Post, $"v1/domains/{Uri.EscapeDataString(id)}/transfer",
                 new Dictionary<string, object?> { ["target_email"] = targetEmail, ["note"] = note }, ct);

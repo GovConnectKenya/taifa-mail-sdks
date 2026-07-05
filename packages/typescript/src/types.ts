@@ -1,13 +1,13 @@
 /**
- * Public request/response types for the Axene Mailer API.
+ * Public request/response types for the Taifa Mail API.
  * @module
  */
 
-/** Options for constructing an {@link Axene} client. */
-export interface AxeneOptions {
-  /** API key from your Axene Mailer dashboard (starts with `axm_k_`). */
+/** Options for constructing an {@link TaifaMail} client. */
+export interface TaifaMailOptions {
+  /** API key from your Taifa Mail dashboard (starts with `axm_k_`). */
   apiKey: string;
-  /** Override the API base URL. Defaults to `https://mail.axene.io`. */
+  /** Override the API base URL. Defaults to `https://govconnect.ke`. */
   baseUrl?: string;
   /** Total attempts on `429` / `5xx`, including the first. Defaults to `3`. */
   maxRetries?: number;

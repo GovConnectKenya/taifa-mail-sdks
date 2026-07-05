@@ -3,9 +3,9 @@ using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using Axene.Mailer.Internal;
+using TaifaMail.Sdk.Internal;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>Manage the do-not-send suppression list. Accessed as <c>client.Suppressions</c>.</summary>
     public sealed class SuppressionsResource

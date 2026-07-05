@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>A suppressed recipient address (on the do-not-send list).</summary>
     public sealed class Suppression

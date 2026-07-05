@@ -2,25 +2,25 @@
 
 declare(strict_types=1);
 
-namespace Axene\Mailer;
+namespace TaifaMail\Sdk;
 
-use Axene\Mailer\Resources\Contacts;
-use Axene\Mailer\Resources\Domains;
-use Axene\Mailer\Resources\Emails;
-use Axene\Mailer\Resources\Suppressions;
-use Axene\Mailer\Resources\Templates;
-use Axene\Mailer\Resources\Webhooks;
+use TaifaMail\Sdk\Resources\Contacts;
+use TaifaMail\Sdk\Resources\Domains;
+use TaifaMail\Sdk\Resources\Emails;
+use TaifaMail\Sdk\Resources\Suppressions;
+use TaifaMail\Sdk\Resources\Templates;
+use TaifaMail\Sdk\Resources\Webhooks;
 
 /**
- * Axene Mailer API client. Composes the HTTP transport with the resource
+ * Taifa Mail API client. Composes the HTTP transport with the resource
  * groups; this is the entry point most code touches.
  *
  * @example
  * ```php
- * use Axene\Mailer\Client;
+ * use TaifaMail\Sdk\Client;
  *
- * $axene = new Client(getenv('AXENE_API_KEY'));
- * $axene->emails->send([
+ * $taifamail = new Client(getenv('TAIFA_MAIL_API_KEY'));
+ * $taifamail->emails->send([
  *     'from' => 'hello@yourdomain.com',
  *     'to' => 'customer@example.com',
  *     'subject' => 'Your receipt',
@@ -55,7 +55,7 @@ final class Client
      *     maxRetries?: int,
      *     timeout?: float|int,
      *     http?: \GuzzleHttp\ClientInterface
-     * } $options Optional: baseUrl (default https://mail.axene.io), maxRetries
+     * } $options Optional: baseUrl (default https://govconnect.ke), maxRetries
      *     (default 3), timeout in seconds (default 30), and a custom Guzzle
      *     client (mainly for testing).
      */

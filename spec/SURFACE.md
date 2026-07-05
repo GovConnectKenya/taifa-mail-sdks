@@ -1,8 +1,8 @@
-# Axene Mailer SDK - Core Surface Contract
+# Taifa Mail SDK - Core Surface Contract
 
 Single source of truth for the Core SDK surface, extracted directly from the
 backend routers + Pydantic schemas (not the OpenAPI guess). Base URL
-`https://mail.axene.io`. Auth: `Authorization: Bearer axm_k_...`. All datetimes
+`https://govconnect.ke`. Auth: `Authorization: Bearer axm_k_...`. All datetimes
 ISO 8601; all UUIDs are strings on the wire. Pagination is **zero-based**
 (`page=0` is the first page).
 
@@ -217,5 +217,5 @@ object, response_body: string|null, endpoint_url: string }`.
 
 ## Error envelope
 Non-2xx: `{ "detail": { "code": string, "message": string } }` or
-`{ "detail": string }`. SDKs map to AxeneError{ status, code?, message }.
+`{ "detail": string }`. SDKs map to TaifaMailError{ status, code?, message }.
 Retry on 429 and 5xx with backoff (honour Retry-After). Never retry 4xx.

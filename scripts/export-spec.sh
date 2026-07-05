@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Regenerate spec/openapi.json from the Axene Mailer backend, keeping only the
+# Regenerate spec/openapi.json from the Taifa Mail backend, keeping only the
 # public (API-key) surface. Run from the repo root.
 set -euo pipefail
-BACKEND="${1:-../axene-mailer/backend}"
+BACKEND="${1:-../taifa-mail/backend}"
 "$BACKEND/venv/bin/python" - "$BACKEND" <<'PY'
 import json, sys, os
 sys.path.insert(0, sys.argv[1])
@@ -15,7 +15,8 @@ KEEP = ("/v1/emails","/v1/domains","/v1/senders","/v1/contacts","/v1/templates",
         "/v1/webhooks","/v1/suppressions","/v1/forwards","/v1/broadcasts","/v1/api-keys")
 spec["paths"] = {p:v for p,v in spec["paths"].items()
                  if not any(p.startswith(d) for d in DROP) and any(p.startswith(k) for k in KEEP)}
-spec["info"]["title"] = "Axene Mailer API (public)"
+spec["info"]["title"] = "Taifa Mail API (public)"
+spec["servers"] = [{"url": "https://govconnect.ke", "description": "Taifa Mail production"}]
 json.dump(spec, open("spec/openapi.json","w"), indent=2)
 print("wrote spec/openapi.json with", len(spec["paths"]), "public paths")
 PY

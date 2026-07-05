@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Axene\Mailer\Resources;
+namespace TaifaMail\Sdk\Resources;
 
-use Axene\Mailer\Internal;
-use Axene\Mailer\Transport;
+use TaifaMail\Sdk\Internal;
+use TaifaMail\Sdk\Transport;
 
 /**
  * The `domains` resource: register, verify, inspect, and transfer sending
@@ -117,7 +117,7 @@ final class Domains
     }
 
     /**
-     * Initiate a transfer of this domain to another Axene account.
+     * Initiate a transfer of this domain to another TaifaMail account.
      *
      * @param array{targetEmail: string, note?: string|null} $params
      * @return array<string, mixed>

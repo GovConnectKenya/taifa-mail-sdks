@@ -1,5 +1,5 @@
 /**
- * The Axene client. Composes the HTTP transport with the resource groups. This
+ * The TaifaMail client. Composes the HTTP transport with the resource groups. This
  * is the entry point most code touches.
  * @module
  */
@@ -10,17 +10,17 @@ import { Contacts } from './resources/contacts';
 import { Suppressions } from './resources/suppressions';
 import { Templates } from './resources/templates';
 import { Webhooks } from './resources/webhooks';
-import type { AxeneOptions } from './types';
+import type { TaifaMailOptions } from './types';
 
 /**
- * Axene Mailer API client.
+ * Taifa Mail API client.
  *
  * @example
  * ```ts
- * import { Axene } from '@axene/mailer';
+ * import { TaifaMail } from '@taifamail/sdk';
  *
- * const axene = new Axene({ apiKey: process.env.AXENE_API_KEY! });
- * await axene.emails.send({
+ * const taifamail = new TaifaMail({ apiKey: process.env.TAIFA_MAIL_API_KEY! });
+ * await taifamail.emails.send({
  *   from: 'hello@yourdomain.com',
  *   to: 'customer@example.com',
  *   subject: 'Your receipt',
@@ -28,7 +28,7 @@ import type { AxeneOptions } from './types';
  * });
  * ```
  */
-export class Axene {
+export class TaifaMail {
   /** Send, search, schedule, and inspect emails. */
   readonly emails: Emails;
   /** Register, verify, and transfer sending domains. */
@@ -42,7 +42,7 @@ export class Axene {
   /** Manage event webhooks and inspect deliveries. */
   readonly webhooks: Webhooks;
 
-  constructor(options: AxeneOptions) {
+  constructor(options: TaifaMailOptions) {
     const http = new HttpTransport(options);
     this.emails = new Emails(http);
     this.domains = new Domains(http);

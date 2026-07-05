@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Axene\Mailer\Resources;
+namespace TaifaMail\Sdk\Resources;
 
-use Axene\Mailer\Internal;
-use Axene\Mailer\Transport;
+use TaifaMail\Sdk\Internal;
+use TaifaMail\Sdk\Transport;
 
 /**
  * The `templates` resource: reusable email templates (Starter plan and up).

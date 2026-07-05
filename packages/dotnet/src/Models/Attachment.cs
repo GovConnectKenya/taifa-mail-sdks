@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>A file attachment.</summary>
     public sealed class Attachment

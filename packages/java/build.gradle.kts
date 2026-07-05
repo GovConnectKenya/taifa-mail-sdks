@@ -5,7 +5,7 @@ plugins {
     id("com.vanniktech.maven.publish") version "0.30.0"
 }
 
-group = "io.axene"
+group = "ke.govconnect"
 version = "0.1.0"
 
 repositories {
@@ -36,13 +36,13 @@ mavenPublishing {
     // New Sonatype Central Portal; auto-release once the upload validates.
     publishToMavenCentral(SonatypeHost.CENTRAL_PORTAL, automaticRelease = true)
     signAllPublications()
-    coordinates("io.axene", "mailer", version.toString())
+    coordinates("ke.govconnect", "taifa-mail-sdk", version.toString())
 
     pom {
-        name.set("Axene Mailer")
-        description.set("Official Java client for Axene Mailer: send receipts, confirmations, and campaigns from your own domain. Priced in KES, billed via M-Pesa.")
+        name.set("Taifa Mail")
+        description.set("Official Java client for Taifa Mail: email delivery for Kenyan government ministries, counties, and agencies.")
         inceptionYear.set("2026")
-        url.set("https://github.com/Axene-Solutions/axene-sdks")
+        url.set("https://github.com/taifa-mail/taifa-mail-sdks")
         licenses {
             license {
                 name.set("MIT")
@@ -51,15 +51,15 @@ mavenPublishing {
         }
         developers {
             developer {
-                id.set("axene")
-                name.set("Axene Solutions")
-                url.set("https://axene.io")
+                id.set("taifamail")
+                name.set("Taifa Mail")
+                url.set("https://govconnect.ke")
             }
         }
         scm {
-            url.set("https://github.com/Axene-Solutions/axene-sdks")
-            connection.set("scm:git:git://github.com/Axene-Solutions/axene-sdks.git")
-            developerConnection.set("scm:git:ssh://git@github.com/Axene-Solutions/axene-sdks.git")
+            url.set("https://github.com/taifa-mail/taifa-mail-sdks")
+            connection.set("scm:git:git://github.com/taifa-mail/taifa-mail-sdks.git")
+            developerConnection.set("scm:git:ssh://git@github.com/taifa-mail/taifa-mail-sdks.git")
         }
     }
 }

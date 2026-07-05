@@ -19,7 +19,7 @@ import type {
   ValidationResult,
 } from '../types';
 
-/** Accessed as `axene.emails`. */
+/** Accessed as `taifamail.emails`. */
 export class Emails {
   /** @internal */
   constructor(private readonly http: HttpTransport) {}

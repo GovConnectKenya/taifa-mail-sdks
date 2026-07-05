@@ -1,6 +1,6 @@
-# axene-mailer (Rust)
+# taifa-mail (Rust)
 
-Async Rust SDK for the [Axene Mailer](https://mail.axene.io) API. Send
+Async Rust SDK for the [Taifa Mail](https://govconnect.ke) API. Send
 transactional and bulk email, manage sending domains, subscriber lists,
 suppressions, templates, and webhooks.
 
@@ -12,18 +12,18 @@ bearer auth, JSON encoding/decoding, retries on `429`/`5xx` with backoff
 
 ```toml
 [dependencies]
-axene-mailer = "0.1"
+taifa-mail = "0.1"
 tokio = { version = "1", features = ["full"] }
 ```
 
 ## Quickstart
 
 ```rust
-use axene_mailer::{Axene, SendEmail};
+use taifa_mail::{TaifaMail, SendEmail};
 
 #[tokio::main]
-async fn main() -> Result<(), axene_mailer::AxeneError> {
-    let client = Axene::new(std::env::var("AXENE_API_KEY").unwrap())?;
+async fn main() -> Result<(), taifa_mail::TaifaMailError> {
+    let client = TaifaMail::new(std::env::var("TAIFA_MAIL_API_KEY").unwrap())?;
 
     let message = SendEmail::builder(
         ("hello@yourdomain.com", "Your Company"),
@@ -42,18 +42,18 @@ async fn main() -> Result<(), axene_mailer::AxeneError> {
 ```
 
 The API key starts with `axm_k_`. The default base URL is
-`https://mail.axene.io`; override it (and retries/timeout) via the builder:
+`https://govconnect.ke`; override it (and retries/timeout) via the builder:
 
 ```rust
 use std::time::Duration;
-use axene_mailer::Axene;
+use taifa_mail::TaifaMail;
 
-let client = Axene::builder("axm_k_...")
-    .base_url("https://staging.mail.axene.io")
+let client = TaifaMail::builder("axm_k_...")
+    .base_url("https://staging.govconnect.ke")
     .max_retries(5)
     .timeout(Duration::from_secs(60))
     .build()?;
-# Ok::<(), axene_mailer::AxeneError>(())
+# Ok::<(), taifa_mail::TaifaMailError>(())
 ```
 
 ## Resources
@@ -63,8 +63,8 @@ Reach each resource through an accessor on the client.
 ### emails
 
 ```rust
-# async fn demo(client: &axene_mailer::Axene) -> Result<(), axene_mailer::AxeneError> {
-use axene_mailer::SendEmail;
+# async fn demo(client: &taifa_mail::TaifaMail) -> Result<(), taifa_mail::TaifaMailError> {
+use taifa_mail::SendEmail;
 
 let a = SendEmail::builder("from@ex.com", "a@ex.com", "Hi A").text("hi").build();
 let b = SendEmail::builder("from@ex.com", "b@ex.com", "Hi B").text("hi").build();
@@ -89,8 +89,8 @@ client.emails().get_saved_searches().await?;
 ### domains
 
 ```rust
-# async fn demo(client: &axene_mailer::Axene) -> Result<(), axene_mailer::AxeneError> {
-use axene_mailer::TransferDomain;
+# async fn demo(client: &taifa_mail::TaifaMail) -> Result<(), taifa_mail::TaifaMailError> {
+use taifa_mail::TransferDomain;
 
 client.domains().list().await?;
 let domain = client.domains().create("send.yourdomain.com").await?;
@@ -109,8 +109,8 @@ shapes vary by provider.
 ### contacts
 
 ```rust
-# async fn demo(client: &axene_mailer::Axene) -> Result<(), axene_mailer::AxeneError> {
-use axene_mailer::{AddContact, BulkSend, CreateList};
+# async fn demo(client: &taifa_mail::TaifaMail) -> Result<(), taifa_mail::TaifaMailError> {
+use taifa_mail::{AddContact, BulkSend, CreateList};
 
 let list = client.contacts().create_list(&CreateList::new("Newsletter")).await?;
 client.contacts().add_contact(&list.id, &AddContact::new("reader@ex.com").name("Reader")).await?;
@@ -125,8 +125,8 @@ client.contacts().bulk_send(&list.id, &BulkSend::new("snd_1", "Hello {{name}}").
 ### suppressions
 
 ```rust
-# async fn demo(client: &axene_mailer::Axene) -> Result<(), axene_mailer::AxeneError> {
-use axene_mailer::AddSuppression;
+# async fn demo(client: &taifa_mail::TaifaMail) -> Result<(), taifa_mail::TaifaMailError> {
+use taifa_mail::AddSuppression;
 
 let page = client.suppressions().list(Some(0), Some(50), None).await?;  // envelope
 println!("{} of {}", page.items.len(), page.total);
@@ -139,8 +139,8 @@ client.suppressions().bulk_upload(b"a@ex.com\nb@ex.com\n".to_vec(), "list.txt").
 ### templates
 
 ```rust
-# async fn demo(client: &axene_mailer::Axene) -> Result<(), axene_mailer::AxeneError> {
-use axene_mailer::CreateTemplate;
+# async fn demo(client: &taifa_mail::TaifaMail) -> Result<(), taifa_mail::TaifaMailError> {
+use taifa_mail::CreateTemplate;
 
 client.templates().create(&CreateTemplate::new("Welcome").html("<p>Hi {{name}}</p>")).await?;
 client.templates().list().await?;
@@ -152,8 +152,8 @@ client.templates().duplicate("tpl_1").await?;
 ### webhooks
 
 ```rust
-# async fn demo(client: &axene_mailer::Axene) -> Result<(), axene_mailer::AxeneError> {
-use axene_mailer::{CreateWebhook, UpdateWebhook};
+# async fn demo(client: &taifa_mail::TaifaMail) -> Result<(), taifa_mail::TaifaMailError> {
+use taifa_mail::{CreateWebhook, UpdateWebhook};
 
 let wh = client.webhooks().create(&CreateWebhook::new("https://ex.com/hook", vec!["email.delivered".into()])).await?;
 client.webhooks().update(&wh.id, &UpdateWebhook::default().is_active(false)).await?;
@@ -166,12 +166,12 @@ println!("{} deliveries", deliveries.total);
 
 ## Error handling
 
-Every method returns `Result<T, AxeneError>`. `AxeneError` carries `status: u16`,
+Every method returns `Result<T, TaifaMailError>`. `TaifaMailError` carries `status: u16`,
 `code: Option<String>`, and `message: String`, and implements `std::error::Error`.
 A `status` of `0` indicates a transport failure with no HTTP response.
 
 ```rust
-# async fn demo(client: &axene_mailer::Axene) {
+# async fn demo(client: &taifa_mail::TaifaMail) {
 match client.emails().get("missing").await {
     Ok(email) => println!("{}", email.email.id),
     Err(e) if e.status == 404 => println!("not found"),

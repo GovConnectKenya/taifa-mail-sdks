@@ -1,4 +1,4 @@
-package axene
+package taifamail
 
 import "fmt"
 
@@ -18,7 +18,7 @@ type Error struct {
 // Error implements the error interface.
 func (e *Error) Error() string {
 	if e.Code != "" {
-		return fmt.Sprintf("axene: %s (status %d, code %s)", e.Message, e.Status, e.Code)
+		return fmt.Sprintf("taifamail: %s (status %d, code %s)", e.Message, e.Status, e.Code)
 	}
-	return fmt.Sprintf("axene: %s (status %d)", e.Message, e.Status)
+	return fmt.Sprintf("taifamail: %s (status %d)", e.Message, e.Status)
 }

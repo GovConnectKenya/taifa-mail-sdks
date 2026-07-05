@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { Axene, AxeneError } from '../src/index';
+import { TaifaMail, TaifaMailError } from '../src/index';
 
 /** Build a fake fetch that records calls and returns a scripted sequence of responses. */
 function mockFetch(responses: Array<{ status: number; body?: unknown; headers?: Record<string, string> }>) {
@@ -21,13 +21,13 @@ function mockFetch(responses: Array<{ status: number; body?: unknown; headers?: 
 }
 
 function client(fetchImpl: typeof fetch, extra = {}) {
-  return new Axene({ apiKey: 'axm_k_test', fetch: fetchImpl, maxRetries: 3, ...extra });
+  return new TaifaMail({ apiKey: 'axm_k_test', fetch: fetchImpl, maxRetries: 3, ...extra });
 }
 
-describe('Axene constructor', () => {
+describe('TaifaMail constructor', () => {
   it('requires an apiKey', () => {
     // @ts-expect-error intentionally missing
-    expect(() => new Axene({ fetch: globalThis.fetch })).toThrow(/apiKey/);
+    expect(() => new TaifaMail({ fetch: globalThis.fetch })).toThrow(/apiKey/);
   });
 });
 
@@ -44,7 +44,7 @@ describe('emails.send', () => {
     expect(res).toEqual({ id: 'em_1', status: 'queued' });
     expect(calls).toHaveLength(1);
     const { url, init } = calls[0]!;
-    expect(url).toBe('https://mail.axene.io/v1/emails/');
+    expect(url).toBe('https://govconnect.ke/v1/emails/');
     expect(init.method).toBe('POST');
     expect((init.headers as Record<string, string>).Authorization).toBe('Bearer axm_k_test');
 
@@ -78,10 +78,10 @@ describe('emails.send', () => {
 });
 
 describe('errors', () => {
-  it('throws AxeneError with code/message on 4xx', async () => {
+  it('throws TaifaMailError with code/message on 4xx', async () => {
     const { fn } = mockFetch([{ status: 422, body: { detail: { code: 'invalid', message: 'bad from' } } }]);
     await expect(client(fn).emails.send({ from: 'f@x.co', to: 'a@x.co', subject: 's' })).rejects.toMatchObject({
-      name: 'AxeneError',
+      name: 'TaifaMailError',
       status: 422,
       code: 'invalid',
       message: 'bad from',
@@ -91,7 +91,7 @@ describe('errors', () => {
   it('does not retry 4xx', async () => {
     const { fn, calls } = mockFetch([{ status: 401, body: { detail: 'nope' } }]);
     await expect(client(fn).emails.send({ from: 'f@x.co', to: 'a@x.co', subject: 's' })).rejects.toBeInstanceOf(
-      AxeneError,
+      TaifaMailError,
     );
     expect(calls).toHaveLength(1);
   });
@@ -120,7 +120,7 @@ describe('other endpoints', () => {
   it('emails.get fetches by id', async () => {
     const { fn, calls } = mockFetch([{ status: 200, body: { id: 'em_9', status: 'delivered' } }]);
     await client(fn).emails.get('em_9');
-    expect(calls[0]!.url).toBe('https://mail.axene.io/v1/emails/em_9');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/emails/em_9');
     expect(calls[0]!.init.method).toBe('GET');
   });
 
@@ -130,7 +130,7 @@ describe('other endpoints', () => {
     ]);
     const res = await client(fn).emails.validate({ from: 'f@x.co', to: 'a@x.co', subject: 's' });
     expect(res.can_send).toBe(true);
-    expect(calls[0]!.url).toBe('https://mail.axene.io/v1/emails/validate');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/emails/validate');
     const body = JSON.parse(calls[0]!.init.body as string);
     expect(body.from_).toEqual({ email: 'f@x.co' }); // full send body, not { email }
     expect(body.to).toEqual([{ email: 'a@x.co' }]);
@@ -143,7 +143,7 @@ describe('other endpoints', () => {
     const res = await client(fn).emails.sendBatch([{ from: 'f@x.co', to: 'a@x.co', subject: 's' }]);
     expect(res.total).toBe(1);
     expect(res.results[0]!.id).toBe('a');
-    expect(calls[0]!.url).toBe('https://mail.axene.io/v1/emails/batch');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/emails/batch');
     const body = JSON.parse(calls[0]!.init.body as string);
     expect(Array.isArray(body)).toBe(true); // bare array, not { emails: [...] }
     expect(body[0].from_).toEqual({ email: 'f@x.co' });
@@ -152,13 +152,13 @@ describe('other endpoints', () => {
   it('emails.search builds a query string and returns hits', async () => {
     const { fn, calls } = mockFetch([{ status: 200, body: [{ id: 'em_1', status: 'delivered' }] }]);
     await client(fn).emails.search({ q: 'status:bounced', page: 1, limit: 10 });
-    expect(calls[0]!.url).toBe('https://mail.axene.io/v1/emails/search?q=status%3Abounced&page=1&limit=10');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/emails/search?q=status%3Abounced&page=1&limit=10');
   });
 
   it('emails.updates requires since and serializes a Date', async () => {
     const { fn, calls } = mockFetch([{ status: 200, body: [] }]);
     await client(fn).emails.updates(new Date('2030-01-01T00:00:00.000Z'));
-    expect(calls[0]!.url).toBe('https://mail.axene.io/v1/emails/updates?since=2030-01-01T00%3A00%3A00.000Z');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/emails/updates?since=2030-01-01T00%3A00%3A00.000Z');
   });
 });
 
@@ -166,7 +166,7 @@ describe('contacts', () => {
   it('createList maps iconSeed -> icon_seed and prunes undefined', async () => {
     const { fn, calls } = mockFetch([{ status: 201, body: { id: 'cl_1', name: 'VIPs', contact_count: 0 } }]);
     await client(fn).contacts.createList({ name: 'VIPs', iconSeed: 'abc' });
-    expect(calls[0]!.url).toBe('https://mail.axene.io/v1/contacts/');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/contacts/');
     const body = JSON.parse(calls[0]!.init.body as string);
     expect(body).toEqual({ name: 'VIPs', icon_seed: 'abc' }); // description pruned
   });
@@ -177,7 +177,7 @@ describe('contacts', () => {
     const body = JSON.parse(calls[0]!.init.body as string);
     expect(body.contact_list_id).toBe('cl_9');
     expect(body.sender_address_id).toBe('sa_1');
-    expect(calls[0]!.url).toBe('https://mail.axene.io/v1/contacts/cl_9/send');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/contacts/cl_9/send');
   });
 });
 
@@ -225,17 +225,17 @@ describe('webhooks', () => {
   it('listDeliveries parses the envelope with a status filter', async () => {
     const { fn, calls } = mockFetch([{ status: 200, body: { items: [], total: 0, page: 0, limit: 20 } }]);
     await client(fn).webhooks.listDeliveries('wh_1', { status: 'failed' });
-    expect(calls[0]!.url).toBe('https://mail.axene.io/v1/webhooks/wh_1/deliveries?status=failed');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/webhooks/wh_1/deliveries?status=failed');
   });
 });
 
 describe('domains', () => {
   it('create posts the name and parses dns_records', async () => {
     const { fn, calls } = mockFetch([
-      { status: 201, body: { id: 'd_1', name: 'shop.co', status: 'pending', dkim_selector: 'axene', dns_records: [] } },
+      { status: 201, body: { id: 'd_1', name: 'shop.co', status: 'pending', dkim_selector: 'taifamail', dns_records: [] } },
     ]);
     const d = await client(fn).domains.create('shop.co');
-    expect(d.dkim_selector).toBe('axene');
+    expect(d.dkim_selector).toBe('taifamail');
     const body = JSON.parse(calls[0]!.init.body as string);
     expect(body).toEqual({ name: 'shop.co' });
   });

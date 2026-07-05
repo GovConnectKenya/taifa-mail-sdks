@@ -1,8 +1,8 @@
-import { Axene } from '@axene/mailer';
+import { TaifaMail } from '@taifamail/sdk';
 
-const axene = new Axene({ apiKey: process.env.AXENE_API_KEY! });
+const taifamail = new TaifaMail({ apiKey: process.env.TAIFA_MAIL_API_KEY! });
 
-const res = await axene.emails.send({
+const res = await taifamail.emails.send({
   from: { email: 'hello@yourdomain.com', name: 'Your Shop' },
   to: 'customer@example.com',
   subject: 'Your receipt',

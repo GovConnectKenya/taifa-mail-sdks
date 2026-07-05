@@ -1,14 +1,14 @@
 [package]
-name = "axene-mailer"
+name = "taifa-mail"
 version = "0.1.0"
 edition = "2021"
 license = "MIT"
-description = "Async Rust SDK for the Axene Mailer API (send email, manage domains, contacts, suppressions, templates, and webhooks)."
-repository = "https://github.com/Axene-Solutions/axene-sdks"
-homepage = "https://github.com/Axene-Solutions/axene-sdks"
-documentation = "https://docs.rs/axene-mailer"
+description = "Async Rust SDK for the Taifa Mail API (send email, manage domains, contacts, suppressions, templates, and webhooks)."
+repository = "https://github.com/taifa-mail/taifa-mail-sdks"
+homepage = "https://github.com/taifa-mail/taifa-mail-sdks"
+documentation = "https://docs.rs/taifa-mail"
 readme = "README.md"
-keywords = ["email", "axene", "mailer", "transactional", "sdk"]
+keywords = ["email", "taifamail", "mailer", "transactional", "sdk"]
 categories = ["api-bindings", "email"]
 
 [dependencies]

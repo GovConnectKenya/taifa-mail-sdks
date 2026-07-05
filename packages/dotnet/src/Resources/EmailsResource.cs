@@ -5,9 +5,9 @@ using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Axene.Mailer.Internal;
+using TaifaMail.Sdk.Internal;
 
-namespace Axene.Mailer
+namespace TaifaMail.Sdk
 {
     /// <summary>
     /// Send, look up, search, schedule, and inspect emails. Accessed as

@@ -6,7 +6,7 @@ import type { HttpTransport } from '../http';
 import { prune } from '../internal/serialize';
 import type { CreateTemplateParams, Template, UpdateTemplateParams } from '../types';
 
-/** Accessed as `axene.templates`. */
+/** Accessed as `taifamail.templates`. */
 export class Templates {
   /** @internal */
   constructor(private readonly http: HttpTransport) {}

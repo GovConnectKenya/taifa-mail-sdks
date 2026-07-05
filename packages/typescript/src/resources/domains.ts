@@ -15,7 +15,7 @@ import type {
   DomainTransfer,
 } from '../types';
 
-/** Accessed as `axene.domains`. */
+/** Accessed as `taifamail.domains`. */
 export class Domains {
   /** @internal */
   constructor(private readonly http: HttpTransport) {}
@@ -70,7 +70,7 @@ export class Domains {
     return this.http.request<DkimRotation>('POST', `/v1/domains/${encodeURIComponent(id)}/rotate-dkim`);
   }
 
-  /** Initiate a transfer of this domain to another Axene account. */
+  /** Initiate a transfer of this domain to another TaifaMail account. */
   transfer(id: string, params: { targetEmail: string; note?: string | null }): Promise<DomainTransfer> {
     return this.http.request<DomainTransfer>('POST', `/v1/domains/${encodeURIComponent(id)}/transfer`, {
       target_email: params.targetEmail,

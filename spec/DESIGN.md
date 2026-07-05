@@ -1,4 +1,4 @@
-# Axene Mailer SDK - Design Contract
+# Taifa Mail SDK - Design Contract
 
 Every SDK (typescript, dotnet, java, python, rust, ruby, php, go, swift) exposes
 the SAME resources and methods over the SURFACE.md contract. Names below are the
@@ -7,12 +7,12 @@ ruby/rust/python, PascalCase methods for dotnet/go-exported, etc.).
 
 ## Client
 - Construct with an API key (required; starts with `axm_k_`). Optional: baseUrl
-  (default `https://mail.axene.io`), maxRetries (default 3), timeout (default 30s).
+  (default `https://govconnect.ke`), maxRetries (default 3), timeout (default 30s).
 - One transport layer owns: bearer auth, JSON encode/decode, the `from`->`from_`
   mapping, retries on 429/5xx with backoff (honour Retry-After), error mapping to
-  AxeneError. Resources are thin and call the transport. Keep transport, models,
+  TaifaMailError. Resources are thin and call the transport. Keep transport, models,
   and resources in separate files/modules (separation of concerns).
-- Error type `AxeneError`: fields `status:int`, `code:string?`, `message:string`.
+- Error type `TaifaMailError`: fields `status:int`, `code:string?`, `message:string`.
 
 ## Resources & methods
 

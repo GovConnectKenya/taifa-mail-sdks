@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Axene\Mailer;
+namespace TaifaMail\Sdk;
 
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\ClientInterface;
@@ -16,13 +16,13 @@ use Throwable;
  * The single place that talks to the network. Owns bearer authentication,
  * JSON encode/decode, timeouts, retries on 429/5xx with backoff (honouring
  * Retry-After), multipart uploads (field `file`), and turning non-2xx
- * responses into {@see AxeneException}. Resources depend on this, not on
+ * responses into {@see TaifaMailException}. Resources depend on this, not on
  * Guzzle directly.
  */
 final class Transport
 {
-    private const DEFAULT_BASE = 'https://mail.axene.io';
-    private const USER_AGENT = 'axene-mailer-php';
+    private const DEFAULT_BASE = 'https://govconnect.ke';
+    private const USER_AGENT = 'taifa-mail-php';
 
     private readonly string $apiKey;
     private readonly string $baseUrl;
@@ -41,7 +41,7 @@ final class Transport
     public function __construct(string $apiKey, array $options = [])
     {
         if ($apiKey === '') {
-            throw new \InvalidArgumentException('Axene: `apiKey` is required.');
+            throw new \InvalidArgumentException('TaifaMail: `apiKey` is required.');
         }
 
         $this->apiKey = $apiKey;
@@ -56,7 +56,7 @@ final class Transport
      * or null for empty (204) responses.
      *
      * Retries 429 and 5xx with exponential backoff (honouring Retry-After when
-     * present). Throws {@see AxeneException} on a final non-2xx or a transport
+     * present). Throws {@see TaifaMailException} on a final non-2xx or a transport
      * failure that survives all attempts.
      *
      * @param array<string, mixed>|list<mixed>|null $body
@@ -90,7 +90,7 @@ final class Transport
      */
     public function upload(string $path, string $contents, string $filename): mixed
     {
-        $boundary = '----axene' . bin2hex(random_bytes(16));
+        $boundary = '----taifamail' . bin2hex(random_bytes(16));
         $body = "--{$boundary}\r\n"
             . 'Content-Disposition: form-data; name="file"; filename="' . $filename . "\"\r\n"
             . "Content-Type: application/octet-stream\r\n\r\n"
@@ -151,7 +151,7 @@ final class Transport
             throw $this->toError($status, $payload);
         }
 
-        throw new AxeneException(0, 'Axene request failed: ' . $this->describe($lastError), null, null, $lastError);
+        throw new TaifaMailException(0, 'TaifaMail request failed: ' . $this->describe($lastError), null, null, $lastError);
     }
 
     private function isRetryable(int $status): bool
@@ -200,11 +200,11 @@ final class Transport
 
     /**
      * Map the API's `{ detail: { code, message } }` (or string) into an
-     * {@see AxeneException}.
+     * {@see TaifaMailException}.
      *
      * @param mixed $payload
      */
-    private function toError(int $status, mixed $payload): AxeneException
+    private function toError(int $status, mixed $payload): TaifaMailException
     {
         $detail = is_array($payload) ? ($payload['detail'] ?? null) : null;
 
@@ -217,9 +217,9 @@ final class Transport
             $message = $detail;
         }
 
-        $message ??= "Axene request failed ({$status})";
+        $message ??= "TaifaMail request failed ({$status})";
 
-        return new AxeneException($status, $message, $code, $payload);
+        return new TaifaMailException($status, $message, $code, $payload);
     }
 
     private function describe(?Throwable $error): string

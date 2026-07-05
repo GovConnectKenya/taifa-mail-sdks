@@ -1,6 +1,6 @@
-# Axene Mailer Go SDK
+# Taifa Mail Go SDK
 
-Official Go client for the [Axene Mailer](https://mail.axene.io) API: email
+Official Go client for the [Taifa Mail](https://govconnect.ke) API: email
 sending, domains, contacts, suppressions, templates, and webhooks.
 
 Stdlib only. Go 1.21+. MIT licensed.
@@ -8,11 +8,11 @@ Stdlib only. Go 1.21+. MIT licensed.
 ## Install
 
 ```sh
-go get github.com/Axene-Solutions/axene-mailer-go
+go get github.com/taifa-mail/taifa-mail-go
 ```
 
 ```go
-import axene "github.com/Axene-Solutions/axene-mailer-go"
+import taifamail "github.com/taifa-mail/taifa-mail-go"
 ```
 
 ## Quickstart
@@ -24,15 +24,15 @@ import (
 	"context"
 	"log"
 
-	axene "github.com/Axene-Solutions/axene-mailer-go"
+	taifamail "github.com/taifa-mail/taifa-mail-go"
 )
 
 func main() {
-	client := axene.New("axm_k_...")
+	client := taifamail.New("axm_k_...")
 
-	resp, err := client.Emails.Send(context.Background(), axene.SendEmail{
-		From:    axene.Addr("hello@yourdomain.com"),
-		To:      []axene.Address{axene.Addr("customer@example.com")},
+	resp, err := client.Emails.Send(context.Background(), taifamail.SendEmail{
+		From:    taifamail.Addr("hello@yourdomain.com"),
+		To:      []taifamail.Address{taifamail.Addr("customer@example.com")},
 		Subject: "Your receipt",
 		HTML:    "<p>Thanks for your order.</p>",
 	})
@@ -43,11 +43,11 @@ func main() {
 }
 ```
 
-A sender or recipient is an `Address`. Use `axene.Addr("a@b.io")` for the
+A sender or recipient is an `Address`. Use `taifamail.Addr("a@b.io")` for the
 common case, or build one with a display name:
 
 ```go
-axene.Address{Email: "a@b.io", Name: "Support"}
+taifamail.Address{Email: "a@b.io", Name: "Support"}
 ```
 
 ## Configuration
@@ -55,12 +55,12 @@ axene.Address{Email: "a@b.io", Name: "Support"}
 `New` takes the API key and optional functional options:
 
 ```go
-client := axene.New(
+client := taifamail.New(
 	"axm_k_...",
-	axene.WithBaseURL("https://mail.axene.io"), // default
-	axene.WithMaxRetries(3),                    // default
-	axene.WithTimeout(30*time.Second),          // default
-	axene.WithHTTPClient(myHTTPClient),         // optional
+	taifamail.WithBaseURL("https://govconnect.ke"), // default
+	taifamail.WithMaxRetries(3),                    // default
+	taifamail.WithTimeout(30*time.Second),          // default
+	taifamail.WithHTTPClient(myHTTPClient),         // optional
 )
 ```
 
@@ -69,13 +69,13 @@ honoring the `Retry-After` header. It never retries other `4xx` responses.
 
 ## Errors
 
-Every method returns an `error` that is a `*axene.Error` on a non-2xx response
+Every method returns an `error` that is a `*taifamail.Error` on a non-2xx response
 or a transport failure:
 
 ```go
 _, err := client.Emails.Send(ctx, msg)
 if err != nil {
-	var ae *axene.Error
+	var ae *taifamail.Error
 	if errors.As(err, &ae) {
 		log.Printf("status=%d code=%s message=%s", ae.Status, ae.Code, ae.Message)
 	}
@@ -105,7 +105,7 @@ return a bare slice. Suppressions list and webhook deliveries return a
 `Page[T]` envelope:
 
 ```go
-page, _ := client.Suppressions.List(ctx, axene.ListSuppressionsParams{Page: 0, Limit: 50})
+page, _ := client.Suppressions.List(ctx, taifamail.ListSuppressionsParams{Page: 0, Limit: 50})
 for _, s := range page.Items {
 	log.Println(s.EmailAddress)
 }
