@@ -23,8 +23,8 @@ module TaifaMail
         @transport.request(:post, "/v1/emails/", body: body)
       end
 
-      # Send up to your plan's batch limit in one call. The API accepts a bare
-      # array of messages and returns a per-message result set.
+      # Send up to 500 emails in one call. The API accepts a bare array of
+      # messages and returns a per-message result set.
       #
       # @param messages [Array<Hash>]
       # @return [Hash] { total:, sent:, failed:, results: [...] }
@@ -36,7 +36,7 @@ module TaifaMail
       # actually sending it. Uses the full send body.
       #
       # @param message [Hash]
-      # @return [Hash] { valid:, can_send:, issues:, plan:, usage: }
+      # @return [Hash] { valid:, can_send:, issues: }
       def validate(message = {}, **kwargs)
         body = serialize_send(message.empty? ? kwargs : message)
         @transport.request(:post, "/v1/emails/validate", body: body)

@@ -41,7 +41,7 @@ namespace TaifaMail.Sdk
         /// <summary>Tags for filtering and analytics.</summary>
         public List<string>? Tags { get; set; }
 
-        /// <summary>Schedule delivery for later (Starter plan and up).</summary>
+        /// <summary>Schedule delivery for later.</summary>
         public DateTimeOffset? SendAt { get; set; }
 
         /// <summary>File attachments.</summary>

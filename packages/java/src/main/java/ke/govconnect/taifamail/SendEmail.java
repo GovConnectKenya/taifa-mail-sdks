@@ -107,7 +107,7 @@ public final class SendEmail {
             return this;
         }
         public Builder tag(String tag) { (tags = tags == null ? new ArrayList<>() : tags).add(tag); return this; }
-        /** Schedule for later (Starter plan and up). */
+        /** Schedule for later. */
         public Builder sendAt(Instant when) { this.sendAt = when; return this; }
         public Builder attachment(Attachment a) {
             (attachments = attachments == null ? new ArrayList<>() : attachments).add(a);

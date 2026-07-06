@@ -35,8 +35,8 @@ impl Emails {
             .await
     }
 
-    /// Send up to your plan's batch limit in one call. The API accepts a bare
-    /// array of messages and returns a per-message result set.
+    /// Send up to 500 emails in one call. The API accepts a bare array of
+    /// messages and returns a per-message result set.
     pub async fn send_batch(&self, messages: &[SendEmail]) -> Result<BatchResponse> {
         self.http
             .request_json(Method::POST, "/v1/emails/batch", &messages)

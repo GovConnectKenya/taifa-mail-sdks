@@ -126,7 +126,7 @@ describe('other endpoints', () => {
 
   it('emails.validate dry-runs a full message', async () => {
     const { fn, calls } = mockFetch([
-      { status: 200, body: { valid: true, can_send: true, issues: [], plan: 'free', usage: { daily: 0, daily_limit: 100, monthly: 0, monthly_limit: 3000 } } },
+      { status: 200, body: { valid: true, can_send: true, issues: [] } },
     ]);
     const res = await client(fn).emails.validate({ from: 'f@x.co', to: 'a@x.co', subject: 's' });
     expect(res.can_send).toBe(true);

@@ -30,8 +30,8 @@ export class Emails {
   }
 
   /**
-   * Send up to your plan's batch limit in one call. The API accepts a bare
-   * array of messages and returns a per-message result set.
+   * Send up to 500 emails in one call. The API accepts a bare array of
+   * messages and returns a per-message result set.
    */
   sendBatch(emails: SendEmailParams[]): Promise<BatchResponse> {
     return this.http.request<BatchResponse>('POST', '/v1/emails/batch', emails.map(serializeSend));
@@ -39,8 +39,8 @@ export class Emails {
 
   /**
    * Dry-run a send: check whether `message` would be accepted (sender
-   * registered, domain verified, plan limits, account not restricted) without
-   * actually sending it.
+   * registered, domain verified, account not restricted) without actually
+   * sending it.
    */
   validate(message: SendEmailParams): Promise<ValidationResult> {
     return this.http.request<ValidationResult>('POST', '/v1/emails/validate', serializeSend(message));

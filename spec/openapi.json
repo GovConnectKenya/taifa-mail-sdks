@@ -776,7 +776,7 @@
           "emails"
         ],
         "summary": "Send Email Endpoint",
-        "description": "Send an email via the API. Pass send_at for scheduled delivery (Starter+ only).",
+        "description": "Send an email via the API. Pass send_at for scheduled delivery.",
         "operationId": "send_email_endpoint_v1_emails__post",
         "security": [
           {
@@ -923,7 +923,7 @@
           "emails"
         ],
         "summary": "Batch Send",
-        "description": "Send batch emails. Limit depends on plan (25/50/100). Starter+ only.",
+        "description": "Send batch emails. Up to 500 emails per request.",
         "operationId": "batch_send_v1_emails_batch_post",
         "requestBody": {
           "content": {
@@ -1093,7 +1093,7 @@
           "emails"
         ],
         "summary": "Validate Email",
-        "description": "Dry-run validation - checks if an email WOULD send without actually sending.\nValidates: sender address, domain verification, plan limits, account restrictions.",
+        "description": "Dry-run validation - checks if an email WOULD send without actually sending.\nValidates: sender address, domain verification, account restrictions.",
         "operationId": "validate_email_v1_emails_validate_post",
         "requestBody": {
           "content": {
@@ -3948,7 +3948,7 @@
           "Suppressions"
         ],
         "summary": "Bulk Add Suppressions",
-        "description": "Upload CSV of emails to suppress. One email per line. Starter+ only.",
+        "description": "Upload CSV of emails to suppress. One email per line.",
         "operationId": "bulk_add_suppressions_v1_suppressions_bulk_post",
         "requestBody": {
           "content": {
@@ -4440,39 +4440,6 @@
       },
       "AdminUserUpdateRequest": {
         "properties": {
-          "tier": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tier"
-          },
-          "daily_limit": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Daily Limit"
-          },
-          "monthly_limit": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Monthly Limit"
-          },
           "is_active": {
             "anyOf": [
               {
@@ -7062,30 +7029,6 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "InitPaymentRequest": {
-        "properties": {
-          "plan": {
-            "type": "string",
-            "title": "Plan"
-          },
-          "offer_code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Offer Code"
-          }
-        },
-        "type": "object",
-        "required": [
-          "plan"
-        ],
-        "title": "InitPaymentRequest"
-      },
       "InvitePreview": {
         "properties": {
           "org_id": {
@@ -7356,345 +7299,6 @@
           "body"
         ],
         "title": "MessageIn"
-      },
-      "OfferCreate": {
-        "properties": {
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "description": {
-            "type": "string",
-            "title": "Description",
-            "default": ""
-          },
-          "code": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Code"
-          },
-          "discount_type": {
-            "type": "string",
-            "title": "Discount Type",
-            "default": "percent"
-          },
-          "discount_value": {
-            "type": "integer",
-            "title": "Discount Value"
-          },
-          "applies_to_plans": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Applies To Plans"
-          },
-          "is_automatic": {
-            "type": "boolean",
-            "title": "Is Automatic",
-            "default": false
-          },
-          "show_in_bar": {
-            "type": "boolean",
-            "title": "Show In Bar",
-            "default": false
-          },
-          "bar_label": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bar Label"
-          },
-          "bar_tone": {
-            "type": "string",
-            "title": "Bar Tone",
-            "default": "accent"
-          },
-          "referrer_email": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Referrer Email"
-          },
-          "target_emails": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Emails"
-          },
-          "starts_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Starts At"
-          },
-          "ends_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends At"
-          },
-          "max_redemptions": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max Redemptions"
-          },
-          "per_user_limit": {
-            "type": "integer",
-            "title": "Per User Limit",
-            "default": 1
-          },
-          "is_active": {
-            "type": "boolean",
-            "title": "Is Active",
-            "default": true
-          }
-        },
-        "type": "object",
-        "required": [
-          "name",
-          "discount_value"
-        ],
-        "title": "OfferCreate"
-      },
-      "OfferUpdate": {
-        "properties": {
-          "name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Name"
-          },
-          "description": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Description"
-          },
-          "discount_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Discount Type"
-          },
-          "discount_value": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Discount Value"
-          },
-          "applies_to_plans": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Applies To Plans"
-          },
-          "is_automatic": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Is Automatic"
-          },
-          "show_in_bar": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Show In Bar"
-          },
-          "bar_label": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bar Label"
-          },
-          "bar_tone": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Bar Tone"
-          },
-          "referrer_email": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Referrer Email"
-          },
-          "target_emails": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target Emails"
-          },
-          "starts_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Starts At"
-          },
-          "ends_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends At"
-          },
-          "max_redemptions": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Max Redemptions"
-          },
-          "per_user_limit": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Per User Limit"
-          },
-          "is_active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Is Active"
-          }
-        },
-        "type": "object",
-        "title": "OfferUpdate"
       },
       "OrgLogoRequest": {
         "properties": {
@@ -8116,24 +7720,6 @@
           "done"
         ],
         "title": "ProgressPatchRequest"
-      },
-      "PromoValidateRequest": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "plan": {
-            "type": "string",
-            "title": "Plan"
-          }
-        },
-        "type": "object",
-        "required": [
-          "code",
-          "plan"
-        ],
-        "title": "PromoValidateRequest"
       },
       "RegisterRequest": {
         "properties": {
@@ -9055,7 +8641,7 @@
           "domain_limit"
         ],
         "title": "TransferEligibility",
-        "description": "Whether the authenticated user can accept an incoming transfer right\nnow. Lets the UI show a blocker (e.g. plan domain limit) before Accept."
+        "description": "Whether the authenticated user can accept an incoming transfer right\nnow. Lets the UI show a blocker before Accept."
       },
       "TransferInitiateRequest": {
         "properties": {
@@ -9169,19 +8755,6 @@
           "role"
         ],
         "title": "UpdateMemberRequest"
-      },
-      "UpgradeRequest": {
-        "properties": {
-          "requested_plan": {
-            "type": "string",
-            "title": "Requested Plan"
-          }
-        },
-        "type": "object",
-        "required": [
-          "requested_plan"
-        ],
-        "title": "UpgradeRequest"
       },
       "ValidationError": {
         "properties": {

@@ -155,30 +155,14 @@ public struct ValidationIssue: Decodable {
     public let error: String
 }
 
-/// Sending-quota usage returned alongside a validation.
-public struct ValidationUsage: Decodable {
-    public let daily: Int
-    public let dailyLimit: Int
-    public let monthly: Int
-    public let monthlyLimit: Int
-
-    enum CodingKeys: String, CodingKey {
-        case daily, monthly
-        case dailyLimit = "daily_limit"
-        case monthlyLimit = "monthly_limit"
-    }
-}
-
 /// Result of ``Emails/validate(_:)``: a dry-run that never sends.
 public struct ValidationResult: Decodable {
     public let valid: Bool
     public let canSend: Bool
     public let issues: [ValidationIssue]
-    public let plan: String
-    public let usage: ValidationUsage
 
     enum CodingKeys: String, CodingKey {
-        case valid, issues, plan, usage
+        case valid, issues
         case canSend = "can_send"
     }
 }

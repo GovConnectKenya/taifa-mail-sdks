@@ -42,13 +42,13 @@ to: ['a@example.com', { email: 'b@example.com', name: 'Bee' }]
 ### More
 
 ```ts
-await taifamail.emails.sendBatch([ /* up to your plan's batch limit */ ]);
+await taifamail.emails.sendBatch([ /* up to 500 emails per request */ ]);
 const email = await taifamail.emails.get(id);            // status
 const events = await taifamail.emails.events(id);         // delivered / opened / clicked / bounced
 await taifamail.emails.validate('someone@example.com');   // address check
 await taifamail.domains.list();                           // your sending domains
 
-// Scheduling (Starter plan and up)
+// Scheduling
 await taifamail.emails.send({ from, to, subject, html, sendAt: new Date(Date.now() + 3600_000) });
 ```
 

@@ -83,7 +83,7 @@ final class TaifaMailSDKTests: XCTestCase {
     // MARK: validate full body
 
     func testValidateSendsFullBody() async throws {
-        MockURLProtocol.enqueue(StubResponse(json: #"{"valid":true,"can_send":true,"issues":[],"plan":"starter","usage":{"daily":1,"daily_limit":100,"monthly":5,"monthly_limit":1000}}"#))
+        MockURLProtocol.enqueue(StubResponse(json: #"{"valid":true,"can_send":true,"issues":[]}"#))
         let res = try await makeClient().emails.validate(.init(
             from: "a@x.com",
             to: ["b@y.com"],
@@ -93,8 +93,7 @@ final class TaifaMailSDKTests: XCTestCase {
         ))
         XCTAssertTrue(res.valid)
         XCTAssertTrue(res.canSend)
-        XCTAssertEqual(res.plan, "starter")
-        XCTAssertEqual(res.usage.dailyLimit, 100)
+        XCTAssertTrue(res.issues.isEmpty)
 
         let req = try XCTUnwrap(MockURLProtocol.capturedRequests().first)
         XCTAssertTrue(req.url.absoluteString.hasSuffix("/v1/emails/validate"))

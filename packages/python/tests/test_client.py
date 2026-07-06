@@ -102,7 +102,7 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(body[0]["from_"], {"email": "f@x.co"})
 
     def test_validate_posts_full_message(self):
-        self.server.response = '{"valid":true,"can_send":true,"issues":[],"plan":"free","usage":{}}'
+        self.server.response = '{"valid":true,"can_send":true,"issues":[]}'
         res = self.client().emails.validate({"from": "f@x.co", "to": "a@x.co", "subject": "s"})
         self.assertTrue(res["can_send"])
         self.assertEqual(self.server.requests[0]["path"], "/v1/emails/validate")

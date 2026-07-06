@@ -42,12 +42,12 @@ System.out.println("queued " + res.id);
 ### More
 
 ```java
-taifamail.sendBatch(List.of(/* ... */));
+taifamail.sendBatch(List.of(/* up to 500 emails per request */));
 EmailRecord email = taifamail.get(res.id);              // status
 taifamail.validate("someone@example.com");               // address check
 List<DomainRecord> domains = taifamail.listDomains();     // your sending domains
 
-// Scheduling (Starter plan and up)
+// Scheduling
 taifamail.send(SendEmail.builder()
     .from("hello@yourdomain.com").to("a@example.com").subject("s")
     .sendAt(java.time.Instant.now().plusSeconds(3600))

@@ -43,7 +43,7 @@ type SendEmail struct {
 	Headers map[string]string `json:"headers,omitempty"`
 	// Tags label the message for filtering and analytics.
 	Tags []string `json:"tags,omitempty"`
-	// SendAt schedules delivery for later (ISO 8601). Starter plan and up.
+	// SendAt schedules delivery for later (ISO 8601).
 	SendAt string `json:"send_at,omitempty"`
 	// Attachments are files to attach to the message.
 	Attachments []Attachment `json:"attachments,omitempty"`
@@ -135,21 +135,11 @@ type ValidationIssue struct {
 	Error string `json:"error"`
 }
 
-// ValidationUsage is the sending-quota usage returned alongside a validation.
-type ValidationUsage struct {
-	Daily        int `json:"daily"`
-	DailyLimit   int `json:"daily_limit"`
-	Monthly      int `json:"monthly"`
-	MonthlyLimit int `json:"monthly_limit"`
-}
-
 // ValidationResult is the result of Emails.Validate, a dry-run that never sends.
 type ValidationResult struct {
 	Valid   bool              `json:"valid"`
 	CanSend bool              `json:"can_send"`
 	Issues  []ValidationIssue `json:"issues"`
-	Plan    string            `json:"plan"`
-	Usage   ValidationUsage   `json:"usage"`
 }
 
 // IDStatus is a minimal {id, status} response (cancel/send-now scheduled).

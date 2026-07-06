@@ -10,7 +10,7 @@ os.environ.setdefault("JWT_SECRET", "x"*64)
 os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://u:p@localhost/db")
 from app.main import app
 spec = app.openapi()
-DROP = ("/internal", "/admin", "/auth", "/oauth", "/v1/admin", "/v1/billing/admin")
+DROP = ("/internal", "/admin", "/auth", "/oauth", "/v1/admin")
 KEEP = ("/v1/emails","/v1/domains","/v1/senders","/v1/contacts","/v1/templates",
         "/v1/webhooks","/v1/suppressions","/v1/forwards","/v1/broadcasts","/v1/api-keys")
 spec["paths"] = {p:v for p,v in spec["paths"].items()

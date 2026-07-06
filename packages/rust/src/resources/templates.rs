@@ -1,4 +1,4 @@
-//! The `templates` resource: reusable email templates (Starter plan and up).
+//! The `templates` resource: reusable email templates.
 
 use reqwest::Method;
 

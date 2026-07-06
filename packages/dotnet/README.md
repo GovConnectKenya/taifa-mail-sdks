@@ -36,11 +36,11 @@ Console.WriteLine($"queued {result.Id}");
 ### More
 
 ```csharp
-await taifamail.SendBatchAsync(new[] { /* … */ });
+await taifamail.SendBatchAsync(new[] { /* up to 500 emails per request */ });
 var email = await taifamail.GetAsync(result.Id);          // status
 await taifamail.ValidateAsync("someone@example.com");      // address check
 
-// Scheduling (Starter plan and up)
+// Scheduling
 await taifamail.SendAsync(new SendEmail { /* … */, SendAt = DateTimeOffset.UtcNow.AddHours(1) });
 ```
 

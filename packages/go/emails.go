@@ -20,8 +20,8 @@ func (e *Emails) Send(ctx context.Context, msg SendEmail) (*SendResult, error) {
 	return &out, nil
 }
 
-// SendBatch sends up to the plan's batch limit in one call. The API accepts a
-// bare array of messages and returns a per-message result set.
+// SendBatch sends up to 500 emails in one call. The API accepts a bare array
+// of messages and returns a per-message result set.
 func (e *Emails) SendBatch(ctx context.Context, msgs []SendEmail) (*BatchResult, error) {
 	var out BatchResult
 	if err := e.http.doRequest(ctx, "POST", "/v1/emails/batch", msgs, &out); err != nil {
@@ -31,7 +31,8 @@ func (e *Emails) SendBatch(ctx context.Context, msgs []SendEmail) (*BatchResult,
 }
 
 // Validate dry-runs a send: it checks whether msg would be accepted (sender
-// registered, domain verified, plan limits) without actually sending it.
+// registered, domain verified, account not restricted) without actually
+// sending it.
 func (e *Emails) Validate(ctx context.Context, msg SendEmail) (*ValidationResult, error) {
 	var out ValidationResult
 	if err := e.http.doRequest(ctx, "POST", "/v1/emails/validate", msg, &out); err != nil {

@@ -97,8 +97,7 @@ async fn validate_sends_full_body() {
             "tags": ["a", "b"]
         })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
-            "valid": true, "can_send": true, "issues": [], "plan": "starter",
-            "usage": { "daily": 1, "daily_limit": 100, "monthly": 10, "monthly_limit": 1000 }
+            "valid": true, "can_send": true, "issues": []
         })))
         .mount(&server)
         .await;
@@ -112,7 +111,7 @@ async fn validate_sends_full_body() {
     let res = c.emails().validate(&msg).await.expect("validate ok");
     assert!(res.valid);
     assert!(res.can_send);
-    assert_eq!(res.usage.daily_limit, 100);
+    assert!(res.issues.is_empty());
 }
 
 #[tokio::test]

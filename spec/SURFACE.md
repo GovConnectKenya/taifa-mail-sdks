@@ -34,19 +34,18 @@ Address[]|null, `bcc` Address[]|null, `subject` string (req), `text` string|null
 `html` string|null, `headers` map<string,string>|null, `tags` string[]|null,
 `reply_to` Address|null, `send_at` datetime|null, `attachments` Attachment[]|null.
 Response: `{ id: string, status: string, message_id: string|null, rejection_reason: string|null }`.
-Quirks: `send_at` must be >now, >=now+1min, <=now+30d (Starter+). Per-file and
+Quirks: `send_at` must be >now, >=now+1min, <=now+30d. Per-file and
 combined attachment cap 24 MiB -> 413. Bad base64 -> 400. Unverified sender -> 422.
 
 ### POST /v1/emails/batch  -> 202 BatchResponse
 Body: **bare array** of SendEmailRequest. Response: `{ total, sent, failed,
 results: [{ id: string|null, status: string, rejection_reason: string|null }] }`.
-Empty array -> 400. Over plan max_batch_size (25/50/100) -> 400. Per-item errors
+Empty array -> 400. Over 500 emails per request -> 400. Per-item errors
 captured in results with status "error".
 
 ### POST /v1/emails/validate  -> 200 ValidationResult
 Body: SendEmailRequest (full). Response: `{ valid: bool, can_send: bool, issues:
-[{ field: string, error: string }], plan: string, usage: { daily, daily_limit,
-monthly, monthly_limit } }`. Dry-run, never sends.
+[{ field: string, error: string }] }`. Dry-run, never sends.
 
 ### GET /v1/emails/  -> 200 EmailResponse[] (bare array)
 Query: `status` string?, `page` int=0, `limit` int=20 (1-100).
@@ -168,13 +167,12 @@ int=50 (1-200), `search` string?.
 ### POST /v1/suppressions  -> 201 `{ id, email_address, reason }`
 Body: `{ email_address: string (req), reason: string="manual" }`. 409 if dup.
 ### POST /v1/suppressions/bulk  -> 201 `{ added, skipped, total_processed }`
-**multipart/form-data**, field `file`, one email per line. Feature-gated
-has_csv_import (Starter+).
+**multipart/form-data**, field `file`, one email per line.
 ### DELETE /v1/suppressions/{id}  -> 204
 
 ---
 
-## templates  (prefix /v1/templates)  - feature-gated has_templates (Starter+)
+## templates  (prefix /v1/templates)
 
 Template: `{ id, name, subject: string|null, html_body: string|null, text_body:
 string|null, variables: string[]|null (server-derived, read-only), blocks_json:
@@ -183,7 +181,7 @@ object|null, created_at, updated_at }`.
 ### GET /v1/templates/  -> 200 Template[] (bare array)
 ### POST /v1/templates/  -> 201 Template
 Body: `{ name: string (req), subject?, html_body?, text_body?, blocks_json? }`.
-`variables` NOT accepted (derived from {{word}}). 403 over max_templates.
+`variables` NOT accepted (derived from {{word}}).
 ### GET /v1/templates/{id}  -> 200 Template
 ### PATCH /v1/templates/{id}  -> 200 Template  (partial, exclude_unset)
 ### DELETE /v1/templates/{id}  -> 204

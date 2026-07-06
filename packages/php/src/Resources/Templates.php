@@ -8,7 +8,7 @@ use TaifaMail\Sdk\Internal;
 use TaifaMail\Sdk\Transport;
 
 /**
- * The `templates` resource: reusable email templates (Starter plan and up).
+ * The `templates` resource: reusable email templates.
  * Accessed as `$client->templates`.
  *
  * The SDK's `html` and `text` map to the wire fields `html_body` and

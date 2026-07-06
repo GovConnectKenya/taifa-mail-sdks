@@ -24,8 +24,8 @@ namespace TaifaMail.Sdk
             => _transport.RequestAsync<SendEmailResult>(HttpMethod.Post, "v1/emails/", email.ToWire(), ct);
 
         /// <summary>
-        /// Send up to your plan's batch limit in one call. The API accepts a bare
-        /// array of messages and returns a per-message result set.
+        /// Send up to 500 emails in one call. The API accepts a bare array of
+        /// messages and returns a per-message result set.
         /// </summary>
         public Task<BatchResult> SendBatchAsync(IEnumerable<SendEmail> emails, CancellationToken ct = default)
             => _transport.RequestAsync<BatchResult>(HttpMethod.Post, "v1/emails/batch",
@@ -33,8 +33,8 @@ namespace TaifaMail.Sdk
 
         /// <summary>
         /// Dry-run a send: check whether <paramref name="message"/> would be
-        /// accepted (sender registered, domain verified, plan limits, account not
-        /// restricted) without actually sending it.
+        /// accepted (sender registered, domain verified, account not restricted)
+        /// without actually sending it.
         /// </summary>
         public Task<ValidationResult> ValidateAsync(SendEmail message, CancellationToken ct = default)
             => _transport.RequestAsync<ValidationResult>(HttpMethod.Post, "v1/emails/validate", message.ToWire(), ct);

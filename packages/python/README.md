@@ -33,12 +33,12 @@ print("queued", res["id"])
 ### More
 
 ```python
-taifamail.emails.send_batch([{...}, {...}])      # bare array under the hood
+taifamail.emails.send_batch([{...}, {...}])      # up to 500 emails per request
 taifamail.emails.get(res["id"])                   # status
 taifamail.emails.validate({...})                  # dry-run: would this send?
 taifamail.domains.list()                          # your sending domains
 
-# Scheduling (Starter plan and up)
+# Scheduling
 from datetime import datetime, timedelta, timezone
 taifamail.emails.send({..., "send_at": datetime.now(timezone.utc) + timedelta(hours=1)})
 ```

@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Result of a dry-run validation: whether a message would send (sender
- * registered, domain verified, plan limits, restrictions) without sending it.
+ * registered, domain verified, restrictions) without sending it.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public final class ValidationResult {
@@ -16,8 +16,4 @@ public final class ValidationResult {
     @JsonProperty("can_send") public boolean canSend;
     /** Blocking issues, if any. */
     public List<ValidationIssue> issues;
-    /** The account's current plan tier. */
-    public String plan;
-    /** Current send-quota usage. */
-    public ValidationUsage usage;
 }

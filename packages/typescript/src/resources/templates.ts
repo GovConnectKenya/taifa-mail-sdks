@@ -1,5 +1,5 @@
 /**
- * The `templates` resource: reusable email templates. Starter plan and up.
+ * The `templates` resource: reusable email templates.
  * @module
  */
 import type { HttpTransport } from '../http';

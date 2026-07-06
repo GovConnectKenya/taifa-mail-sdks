@@ -57,22 +57,9 @@ namespace TaifaMail.Sdk
         [JsonPropertyName("error")] public string Error { get; set; } = "";
     }
 
-    /// <summary>Sending-quota usage returned alongside a validation.</summary>
-    public sealed class ValidationUsage
-    {
-        /// <summary>Messages sent today.</summary>
-        [JsonPropertyName("daily")] public int Daily { get; set; }
-        /// <summary>Daily send limit on the current plan.</summary>
-        [JsonPropertyName("daily_limit")] public int DailyLimit { get; set; }
-        /// <summary>Messages sent this month.</summary>
-        [JsonPropertyName("monthly")] public int Monthly { get; set; }
-        /// <summary>Monthly send limit on the current plan.</summary>
-        [JsonPropertyName("monthly_limit")] public int MonthlyLimit { get; set; }
-    }
-
     /// <summary>
     /// Result of a dry-run validation: whether a message would send (sender
-    /// registered, domain verified, plan limits, restrictions) without sending it.
+    /// registered, domain verified, restrictions) without sending it.
     /// </summary>
     public sealed class ValidationResult
     {
@@ -82,10 +69,6 @@ namespace TaifaMail.Sdk
         [JsonPropertyName("can_send")] public bool CanSend { get; set; }
         /// <summary>Blocking issues, if any.</summary>
         [JsonPropertyName("issues")] public List<ValidationIssue> Issues { get; set; } = new List<ValidationIssue>();
-        /// <summary>The account's current plan tier.</summary>
-        [JsonPropertyName("plan")] public string Plan { get; set; } = "";
-        /// <summary>Current send-quota usage.</summary>
-        [JsonPropertyName("usage")] public ValidationUsage? Usage { get; set; }
     }
 
     /// <summary>A sending domain and its verification status.</summary>

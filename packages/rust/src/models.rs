@@ -117,7 +117,7 @@ pub struct SendEmail {
     /// Tags for filtering and analytics.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub tags: Option<Vec<String>>,
-    /// Schedule delivery for later (ISO 8601). Starter plan and up.
+    /// Schedule delivery for later (ISO 8601).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub send_at: Option<String>,
     /// File attachments.
@@ -296,19 +296,6 @@ pub struct ValidationIssue {
     pub error: String,
 }
 
-/// Sending-quota usage returned alongside a validation.
-#[derive(Debug, Clone, Deserialize)]
-pub struct ValidationUsage {
-    /// Emails sent today.
-    pub daily: u64,
-    /// Daily send limit.
-    pub daily_limit: u64,
-    /// Emails sent this month.
-    pub monthly: u64,
-    /// Monthly send limit.
-    pub monthly_limit: u64,
-}
-
 /// Result of a dry-run validation.
 #[derive(Debug, Clone, Deserialize)]
 pub struct ValidationResult {
@@ -318,10 +305,6 @@ pub struct ValidationResult {
     pub can_send: bool,
     /// Any issues that would block the send.
     pub issues: Vec<ValidationIssue>,
-    /// The caller's plan.
-    pub plan: String,
-    /// Current quota usage.
-    pub usage: ValidationUsage,
 }
 
 /// A stored email and its current status.

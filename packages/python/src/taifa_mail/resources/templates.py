@@ -1,4 +1,4 @@
-"""The ``templates`` resource: reusable email templates. Starter plan and up."""
+"""The ``templates`` resource: reusable email templates."""
 
 from __future__ import annotations
 

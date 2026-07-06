@@ -5,8 +5,7 @@ import (
 	"net/url"
 )
 
-// Templates is the templates resource, reached as client.Templates. Templates
-// are available on the Starter plan and up.
+// Templates is the templates resource, reached as client.Templates.
 type Templates struct {
 	http *transport
 }

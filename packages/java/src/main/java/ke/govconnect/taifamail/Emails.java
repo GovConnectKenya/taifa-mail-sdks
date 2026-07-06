@@ -27,8 +27,8 @@ public final class Emails {
     }
 
     /**
-     * Send up to your plan's batch limit in one call. The API accepts a bare
-     * array of messages and returns a per-message result set.
+     * Send up to 500 emails in one call. The API accepts a bare array of
+     * messages and returns a per-message result set.
      *
      * @param emails the messages to send.
      * @return the batch totals and one result per message.
@@ -43,11 +43,11 @@ public final class Emails {
 
     /**
      * Dry-run a send: check whether {@code message} would be accepted (sender
-     * registered, domain verified, plan limits, account not restricted) without
-     * actually sending it.
+     * registered, domain verified, account not restricted) without actually
+     * sending it.
      *
      * @param message the message to validate.
-     * @return the validation outcome and current quota usage.
+     * @return the validation outcome.
      */
     public ValidationResult validate(SendEmail message) {
         return transport.request("POST", "/v1/emails/validate", message.toWire(), transport.type(ValidationResult.class));

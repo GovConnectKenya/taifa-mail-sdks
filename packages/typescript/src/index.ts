@@ -42,7 +42,6 @@ export type {
   SearchEmailsParams,
   ValidationResult,
   ValidationIssue,
-  ValidationUsage,
   Page,
   DomainListItem,
   Domain,

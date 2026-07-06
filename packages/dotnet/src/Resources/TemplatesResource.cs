@@ -8,8 +8,7 @@ using TaifaMail.Sdk.Internal;
 namespace TaifaMail.Sdk
 {
     /// <summary>
-    /// Manage reusable email templates (Starter plan and up). Accessed as
-    /// <c>client.Templates</c>.
+    /// Manage reusable email templates. Accessed as <c>client.Templates</c>.
     /// </summary>
     public sealed class TemplatesResource
     {

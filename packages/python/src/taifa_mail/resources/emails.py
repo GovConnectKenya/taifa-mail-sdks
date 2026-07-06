@@ -28,14 +28,13 @@ class Emails:
         return self._http.request("POST", "/v1/emails/", serialize_send(message))
 
     def send_batch(self, messages: List[Dict[str, Any]]) -> Dict[str, Any]:
-        """Send up to your plan's batch limit. The API accepts a bare array."""
+        """Send up to 500 emails in one call. The API accepts a bare array."""
         return self._http.request("POST", "/v1/emails/batch", [serialize_send(m) for m in messages])
 
     def validate(self, message: Dict[str, Any]) -> Dict[str, Any]:
         """Dry-run a send: check whether ``message`` would be accepted (sender
-        registered, domain verified, plan limits, account not restricted)
-        without actually sending it. Returns ``valid``, ``can_send``,
-        ``issues``, ``plan`` and ``usage``.
+        registered, domain verified, account not restricted) without actually
+        sending it. Returns ``valid``, ``can_send`` and ``issues``.
         """
         return self._http.request("POST", "/v1/emails/validate", serialize_send(message))
 

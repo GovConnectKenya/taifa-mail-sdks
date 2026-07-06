@@ -34,8 +34,8 @@ final class Emails
     }
 
     /**
-     * Send up to your plan's batch limit in one call. The API accepts a bare
-     * array of messages and returns a per-message result set.
+     * Send up to 500 emails in one call. The API accepts a bare array of
+     * messages and returns a per-message result set.
      *
      * @param list<array<string, mixed>> $messages
      * @return array<string, mixed>
@@ -49,7 +49,8 @@ final class Emails
 
     /**
      * Dry-run a send: check whether `message` would be accepted (sender
-     * registered, domain verified, plan limits) without actually sending it.
+     * registered, domain verified, account not restricted) without actually
+     * sending it.
      *
      * @param array<string, mixed> $message
      * @return array<string, mixed>

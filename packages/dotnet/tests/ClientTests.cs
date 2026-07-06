@@ -119,8 +119,7 @@ namespace TaifaMail.Sdk.Tests
         public async Task Validate_posts_full_send_body()
         {
             var h = new RecordingHandler(RecordingHandler.Json(HttpStatusCode.OK,
-                "{\"valid\":true,\"can_send\":true,\"issues\":[],\"plan\":\"starter\"," +
-                "\"usage\":{\"daily\":1,\"daily_limit\":100,\"monthly\":5,\"monthly_limit\":3000}}"));
+                "{\"valid\":true,\"can_send\":true,\"issues\":[]}"));
             var r = await Client(h).Emails.ValidateAsync(new SendEmail
             {
                 From = new Address("f@x.co", "F"),
@@ -131,8 +130,7 @@ namespace TaifaMail.Sdk.Tests
 
             Assert.True(r.Valid);
             Assert.True(r.CanSend);
-            Assert.Equal("starter", r.Plan);
-            Assert.Equal(100, r.Usage!.DailyLimit);
+            Assert.Empty(r.Issues);
 
             var req = h.Requests[0];
             Assert.EndsWith("/v1/emails/validate", req.RequestUri!.ToString());

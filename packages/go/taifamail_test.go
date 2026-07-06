@@ -113,7 +113,7 @@ func TestValidateFullBody(t *testing.T) {
 		path = r.URL.Path
 		_ = json.NewDecoder(r.Body).Decode(&body)
 		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"valid":true,"can_send":true,"issues":[],"plan":"starter","usage":{"daily":1,"daily_limit":100,"monthly":1,"monthly_limit":1000}}`))
+		_, _ = w.Write([]byte(`{"valid":true,"can_send":true,"issues":[]}`))
 	}))
 	defer srv.Close()
 
@@ -134,7 +134,7 @@ func TestValidateFullBody(t *testing.T) {
 	if _, ok := body["from_"]; !ok {
 		t.Fatalf("validate should send the full send body with from_")
 	}
-	if !res.Valid || !res.CanSend || res.Plan != "starter" || res.Usage.MonthlyLimit != 1000 {
+	if !res.Valid || !res.CanSend || len(res.Issues) != 0 {
 		t.Fatalf("unexpected validation result: %+v", res)
 	}
 }

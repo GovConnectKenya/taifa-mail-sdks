@@ -71,7 +71,7 @@ namespace TaifaMail.Sdk
             => Emails.SendAsync(email, ct);
 
         /// <summary>
-        /// Send up to your plan's batch limit in one call. Shortcut for
+        /// Send up to 500 emails in one call. Shortcut for
         /// <c>Emails.SendBatchAsync</c>.
         /// </summary>
         public Task<BatchResult> SendBatchAsync(IEnumerable<SendEmail> emails, CancellationToken ct = default)

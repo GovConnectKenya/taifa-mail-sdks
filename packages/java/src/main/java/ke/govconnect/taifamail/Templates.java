@@ -2,7 +2,7 @@ package ke.govconnect.taifamail;
 
 import java.util.List;
 
-/** Manage reusable email templates (Starter plan and up). Accessed as {@code client.templates()}. */
+/** Manage reusable email templates. Accessed as {@code client.templates()}. */
 public final class Templates {
 
     private final ApiTransport transport;

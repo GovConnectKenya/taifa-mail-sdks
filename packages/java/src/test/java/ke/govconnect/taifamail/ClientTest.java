@@ -123,8 +123,7 @@ class ClientTest {
 
     @Test
     void validate_sends_full_body_and_parses() {
-        responseBody = "{\"valid\":true,\"can_send\":true,\"issues\":[],\"plan\":\"starter\","
-                + "\"usage\":{\"daily\":1,\"daily_limit\":100,\"monthly\":2,\"monthly_limit\":1000}}";
+        responseBody = "{\"valid\":true,\"can_send\":true,\"issues\":[]}";
         statusScript = new int[] { 200 };
         ValidationResult v = client().emails().validate(SendEmail.builder()
                 .from("hello@shop.co", "Shop")
@@ -135,8 +134,7 @@ class ClientTest {
                 .build());
         assertTrue(v.valid);
         assertTrue(v.canSend);
-        assertEquals("starter", v.plan);
-        assertEquals(100, v.usage.dailyLimit);
+        assertTrue(v.issues.isEmpty());
         assertEquals("/v1/emails/validate", paths.get(0));
         String body = bodies.get(0);
         assertTrue(body.contains("\"from_\""), "validate must send the full send body with from_");

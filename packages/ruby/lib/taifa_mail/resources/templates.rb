@@ -2,7 +2,7 @@
 
 module TaifaMail
   module Resources
-    # The +templates+ resource: reusable email templates (Starter plan and up).
+    # The +templates+ resource: reusable email templates.
     # Accessed as +client.templates+.
     #
     # Note the wire mapping for this resource: +html+ maps to +html_body+ and

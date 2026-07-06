@@ -19,7 +19,7 @@ public struct SendEmailParams {
     public var headers: [String: String]?
     /// Tags for filtering and analytics.
     public var tags: [String]?
-    /// Schedule delivery for later (ISO 8601 string). Starter plan and up.
+    /// Schedule delivery for later (ISO 8601 string).
     public var sendAt: String?
     public var attachments: [Attachment]?
 
@@ -91,8 +91,8 @@ public final class Emails {
         try await http.request("POST", "/v1/emails/", body: params.body())
     }
 
-    /// Send up to your plan's batch limit in one call. The API accepts a bare
-    /// array of messages and returns a per-message result set.
+    /// Send up to 500 emails in one call. The API accepts a bare array of
+    /// messages and returns a per-message result set.
     public func sendBatch(_ messages: [SendEmailParams]) async throws -> BatchResponse {
         // The batch endpoint takes a bare JSON array, so encode it directly.
         let array = JSONValue.array(messages.map { $0.bodyAsJSON() })

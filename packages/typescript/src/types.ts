@@ -45,7 +45,7 @@ export interface SendEmailParams {
   headers?: Record<string, string>;
   /** Tags for filtering and analytics. */
   tags?: string[];
-  /** Schedule delivery for later (ISO 8601 string or `Date`). Starter plan and up. */
+  /** Schedule delivery for later (ISO 8601 string or `Date`). */
   sendAt?: string | Date;
   attachments?: Attachment[];
 }
@@ -107,25 +107,15 @@ export interface ValidationIssue {
   error: string;
 }
 
-/** Sending-quota usage returned alongside a validation. */
-export interface ValidationUsage {
-  daily: number;
-  daily_limit: number;
-  monthly: number;
-  monthly_limit: number;
-}
-
 /**
  * Result of {@link Emails.validate}: a dry-run that checks whether a message
- * would send (sender registered, domain verified, plan limits, restrictions)
- * without actually sending it.
+ * would send (sender registered, domain verified, restrictions) without
+ * actually sending it.
  */
 export interface ValidationResult {
   valid: boolean;
   can_send: boolean;
   issues: ValidationIssue[];
-  plan: string;
-  usage: ValidationUsage;
 }
 
 /** A row from {@link Domains.list}: a sending domain and its status. */

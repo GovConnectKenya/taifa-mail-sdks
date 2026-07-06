@@ -66,7 +66,7 @@ Every method is `async throws`.
 
 ```swift
 try await taifamail.emails.send(params)
-try await taifamail.emails.sendBatch([params1, params2])     // bare array, per-plan cap
+try await taifamail.emails.sendBatch([params1, params2])     // bare array, up to 500 per request
 try await taifamail.emails.validate(params)                  // dry-run, never sends
 try await taifamail.emails.list(status: "delivered", page: 0, limit: 20)
 try await taifamail.emails.get(id)
