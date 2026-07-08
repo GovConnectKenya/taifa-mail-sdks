@@ -128,7 +128,7 @@ final class Contacts
      * injected as `contact_list_id` automatically. Subject/html/text may use
      * `{{email}}`, `{{name}}`, and `{{metadata_key}}` placeholders.
      *
-     * @param array{senderAddressId: string, subject: string, html?: string|null, text?: string|null, tags?: list<string>|null} $params
+     * @param array{mailboxId: string, subject: string, html?: string|null, text?: string|null, tags?: list<string>|null} $params
      * @return array<string, mixed>
      */
     public function bulkSend(string $listId, array $params): array
@@ -138,7 +138,7 @@ final class Contacts
             '/v1/contacts/' . rawurlencode($listId) . '/send',
             Internal::prune([
                 'contact_list_id' => $listId,
-                'sender_address_id' => $params['senderAddressId'] ?? null,
+                'mailbox_id' => $params['mailboxId'] ?? null,
                 'subject' => $params['subject'] ?? null,
                 'html' => $params['html'] ?? null,
                 'text' => $params['text'] ?? null,

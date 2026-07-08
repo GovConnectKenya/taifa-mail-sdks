@@ -7,8 +7,8 @@ import java.util.List;
  * Official Java client for Taifa Mail.
  *
  * <p>Resources are exposed as accessor methods that share a single transport:
- * {@code client.emails()}, {@code client.domains()}, {@code client.contacts()},
- * {@code client.suppressions()}, {@code client.templates()},
+ * {@code client.emails()}, {@code client.domains()}, {@code client.mailboxes()},
+ * {@code client.contacts()}, {@code client.suppressions()}, {@code client.templates()},
  * {@code client.webhooks()}.
  *
  * <pre>{@code
@@ -27,6 +27,7 @@ public final class TaifaMailClient {
 
     private final Emails emails;
     private final Domains domains;
+    private final Mailboxes mailboxes;
     private final Contacts contacts;
     private final Suppressions suppressions;
     private final Templates templates;
@@ -50,6 +51,7 @@ public final class TaifaMailClient {
         ApiTransport transport = new ApiTransport(apiKey, base, Math.max(1, maxRetries), Duration.ofSeconds(30));
         this.emails = new Emails(transport);
         this.domains = new Domains(transport);
+        this.mailboxes = new Mailboxes(transport);
         this.contacts = new Contacts(transport);
         this.suppressions = new Suppressions(transport);
         this.templates = new Templates(transport);
@@ -64,6 +66,11 @@ public final class TaifaMailClient {
     /** Register, verify, and transfer sending domains. */
     public Domains domains() {
         return domains;
+    }
+
+    /** Manage mailboxes (sending identities). */
+    public Mailboxes mailboxes() {
+        return mailboxes;
     }
 
     /** Manage subscriber lists, contacts, and bulk sends. */

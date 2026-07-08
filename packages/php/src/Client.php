@@ -7,6 +7,7 @@ namespace TaifaMail\Sdk;
 use TaifaMail\Sdk\Resources\Contacts;
 use TaifaMail\Sdk\Resources\Domains;
 use TaifaMail\Sdk\Resources\Emails;
+use TaifaMail\Sdk\Resources\Mailboxes;
 use TaifaMail\Sdk\Resources\Suppressions;
 use TaifaMail\Sdk\Resources\Templates;
 use TaifaMail\Sdk\Resources\Webhooks;
@@ -35,6 +36,9 @@ final class Client
 
     /** Register, verify, and transfer sending domains. */
     public readonly Domains $domains;
+
+    /** Manage mailboxes (sending identities). */
+    public readonly Mailboxes $mailboxes;
 
     /** Manage subscriber lists and bulk sends. */
     public readonly Contacts $contacts;
@@ -65,6 +69,7 @@ final class Client
 
         $this->emails = new Emails($transport);
         $this->domains = new Domains($transport);
+        $this->mailboxes = new Mailboxes($transport);
         $this->contacts = new Contacts($transport);
         $this->suppressions = new Suppressions($transport);
         $this->templates = new Templates($transport);

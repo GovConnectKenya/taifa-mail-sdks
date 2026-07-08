@@ -67,7 +67,7 @@ $taifamail->emails->send([
 
 ## Resources
 
-The client exposes six resource groups. Methods return associative arrays
+The client exposes seven resource groups. Methods return associative arrays
 (decoded JSON). List endpoints return either a bare array or a paginated
 envelope `['items' => ..., 'total' => ..., 'page' => ..., 'limit' => ...]`,
 matching the API. Pagination is **zero-based** (`page = 0` is the first page).
@@ -112,6 +112,23 @@ $taifamail->domains->check('yourdomain.com');
 > Advanced domain features (NS provider, BIMI, Domain Connect) are not yet
 > covered by this SDK.
 
+### Mailboxes
+
+Mailboxes are sending identities registered to your institution. Every send (transactional,
+bulk, broadcast) validates against an active mailbox on a verified domain.
+
+```php
+$taifamail->mailboxes->list();
+$taifamail->mailboxes->listSendable();  // active + verified only
+$taifamail->mailboxes->create([
+    'email' => 'hello@yourdomain.com',
+    'displayName' => 'Your Institution',
+    'domainId' => $domainId,
+]);
+$taifamail->mailboxes->setActive($mailboxId, ['isActive' => true]);
+$taifamail->mailboxes->remove($mailboxId);
+```
+
 ### Contacts
 
 ```php
@@ -124,7 +141,7 @@ $taifamail->contacts->addContact($listId, ['email' => 'a@x.io', 'name' => 'A']);
 $taifamail->contacts->removeContact($listId, $contactId);
 $taifamail->contacts->uploadCsv($listId, file_get_contents('contacts.csv'), 'contacts.csv');
 $taifamail->contacts->bulkSend($listId, [
-    'senderAddressId' => 'sa_1',
+    'mailboxId' => $mailboxId,
     'subject' => 'Hello {{name}}',
     'html' => '<p>Hi {{name}}</p>',
 ]);

@@ -47,6 +47,24 @@ EmailRecord email = taifamail.get(res.id);              // status
 taifamail.validate("someone@example.com");               // address check
 List<DomainRecord> domains = taifamail.listDomains();     // your sending domains
 
+// Mailboxes
+List<Mailbox> mailboxes = taifamail.mailboxes().list();
+List<Mailbox> sendable = taifamail.mailboxes().listSendable();  // active + verified only
+Mailbox created = taifamail.mailboxes().create(MailboxCreateParams.builder()
+    .email("hello@yourdomain.com")
+    .displayName("Your Institution")
+    .domainId(domainUUID)
+    .build());
+taifamail.mailboxes().setActive(mailboxId, true);
+taifamail.mailboxes().remove(mailboxId);
+
+// Bulk send to contact list
+BulkSendResult bulk = taifamail.contacts().bulkSend(listId, BulkSendParams.builder()
+    .mailboxId(mailboxId)
+    .subject("Hello {{name}}")
+    .html("<p>Welcome {{email}}</p>")
+    .build());
+
 // Scheduling
 taifamail.send(SendEmail.builder()
     .from("hello@yourdomain.com").to("a@example.com").subject("s")

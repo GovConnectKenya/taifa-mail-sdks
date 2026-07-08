@@ -10,14 +10,14 @@ import java.util.Map;
  * placeholders. Build with {@link #builder()}.
  */
 public final class BulkSendParams {
-    private final String senderAddressId;
+    private final String mailboxId;
     private final String subject;
     private final String html;
     private final String text;
     private final List<String> tags;
 
     private BulkSendParams(Builder b) {
-        this.senderAddressId = b.senderAddressId;
+        this.mailboxId = b.mailboxId;
         this.subject = b.subject;
         this.html = b.html;
         this.text = b.text;
@@ -30,14 +30,14 @@ public final class BulkSendParams {
 
     /**
      * Build the JSON wire body. The caller injects {@code contact_list_id}; here
-     * we map {@code senderAddressId} to {@code sender_address_id}.
+     * we map {@code mailboxId} to {@code mailbox_id}.
      */
     Map<String, Object> toWire(String listId) {
-        if (senderAddressId == null) throw new IllegalStateException("senderAddressId is required");
+        if (mailboxId == null) throw new IllegalStateException("mailboxId is required");
         if (subject == null) throw new IllegalStateException("subject is required");
         Map<String, Object> m = Wire.map();
         m.put("contact_list_id", listId);
-        m.put("sender_address_id", senderAddressId);
+        m.put("mailbox_id", mailboxId);
         m.put("subject", subject);
         Wire.putIfNotNull(m, "html", html);
         Wire.putIfNotNull(m, "text", text);
@@ -47,13 +47,13 @@ public final class BulkSendParams {
 
     /** Fluent builder for {@link BulkSendParams}. */
     public static final class Builder {
-        private String senderAddressId;
+        private String mailboxId;
         private String subject;
         private String html;
         private String text;
         private List<String> tags;
 
-        public Builder senderAddressId(String id) { this.senderAddressId = id; return this; }
+        public Builder mailboxId(String id) { this.mailboxId = id; return this; }
         public Builder subject(String subject) { this.subject = subject; return this; }
         public Builder html(String html) { this.html = html; return this; }
         public Builder text(String text) { this.text = text; return this; }
