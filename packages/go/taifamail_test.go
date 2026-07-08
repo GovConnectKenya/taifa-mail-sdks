@@ -300,6 +300,82 @@ func TestErrorMapping(t *testing.T) {
 	}
 }
 
+func TestBulkSendMailboxIDWireField(t *testing.T) {
+	var body map[string]any
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewDecoder(r.Body).Decode(&body)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"queued":1,"skipped":0,"errors":[]}`))
+	}))
+	defer srv.Close()
+
+	client := newTestClient(t, srv)
+	_, err := client.Contacts.BulkSend(context.Background(), "list1", BulkSendParams{
+		MailboxID: "mb1",
+		Subject:   "Notice",
+		HTML:      "<p>hi</p>",
+	})
+	if err != nil {
+		t.Fatalf("bulk send: %v", err)
+	}
+	if body["mailbox_id"] != "mb1" {
+		t.Fatalf("expected wire field mailbox_id, got %v", keysOf(body))
+	}
+	if _, ok := body["sender_address_id"]; ok {
+		t.Fatalf("unexpected legacy wire key sender_address_id")
+	}
+	if body["contact_list_id"] != "list1" {
+		t.Fatalf("expected contact_list_id injected from listID, got %v", body["contact_list_id"])
+	}
+}
+
+func TestMailboxesListSendableAndCreate(t *testing.T) {
+	var createBody map[string]any
+	var sawSendablePath string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.Method == "GET" && r.URL.Path == "/v1/mailboxes/sendable":
+			sawSendablePath = r.URL.Path
+			_, _ = w.Write([]byte(`[{"id":"mb1","email":"a@gov.ke","display_name":"Ministry","domain_id":"d1","is_active":true,"is_sandbox":false,"created_at":"2026-01-01T00:00:00Z"}]`))
+		case r.Method == "POST" && r.URL.Path == "/v1/mailboxes/":
+			_ = json.NewDecoder(r.Body).Decode(&createBody)
+			w.WriteHeader(http.StatusCreated)
+			_, _ = w.Write([]byte(`{"id":"mb2","email":"b@gov.ke","display_name":null,"domain_id":"d1","is_active":true,"is_sandbox":false,"created_at":"2026-01-01T00:00:00Z"}`))
+		default:
+			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
+		}
+	}))
+	defer srv.Close()
+
+	client := newTestClient(t, srv)
+
+	sendable, err := client.Mailboxes.ListSendable(context.Background())
+	if err != nil {
+		t.Fatalf("list sendable: %v", err)
+	}
+	if sawSendablePath != "/v1/mailboxes/sendable" {
+		t.Fatalf("path = %q", sawSendablePath)
+	}
+	if len(sendable) != 1 || sendable[0].Email != "a@gov.ke" || !sendable[0].IsActive {
+		t.Fatalf("unexpected sendable mailboxes: %+v", sendable)
+	}
+
+	mb, err := client.Mailboxes.Create(context.Background(), CreateMailboxParams{
+		Email:    "b@gov.ke",
+		DomainID: "d1",
+	})
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	if createBody["domain_id"] != "d1" || createBody["email"] != "b@gov.ke" {
+		t.Fatalf("unexpected create body: %v", createBody)
+	}
+	if mb.ID != "mb2" {
+		t.Fatalf("unexpected mailbox: %+v", mb)
+	}
+}
+
 func keysOf(m map[string]any) []string {
 	out := make([]string, 0, len(m))
 	for k := range m {

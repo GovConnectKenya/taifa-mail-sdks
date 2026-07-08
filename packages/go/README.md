@@ -1,7 +1,14 @@
 # Taifa Mail Go SDK
 
 Official Go client for the [Taifa Mail](https://govconnect.ke) API: email
-sending, domains, contacts, suppressions, templates, and webhooks.
+sending, domains, mailboxes, contacts, suppressions, templates, and webhooks.
+
+Taifa Mail is government-institution mail: every message is sent from a
+**mailbox**, not a free-form "sender address". A mailbox is a verified
+sending identity (`name@ministry.go.ke`) tied to one of the org's verified
+domains. Both `Emails.Send` and `Contacts.BulkSend` validate their from
+address against an active mailbox on a verified domain, rejecting anything
+else with a 422.
 
 Stdlib only. Go 1.21+. MIT licensed.
 
@@ -91,6 +98,7 @@ if err != nil {
   GetSavedSearches, SetSavedSearches.
 - `client.Domains` - List, Create, Get, Delete, Verify, Health, Diagnose,
   MxStatus, PublishedRecords, RotateDkim, Transfer, CheckAvailability, Check.
+- `client.Mailboxes` - List, ListSendable, Create, Remove, SetActive.
 - `client.Contacts` - ListLists, CreateList, GetList, UpdateList, DeleteList,
   AddContact, RemoveContact, UploadCSV, BulkSend.
 - `client.Suppressions` - List, Add, BulkUpload, Remove.
@@ -110,6 +118,44 @@ for _, s := range page.Items {
 	log.Println(s.EmailAddress)
 }
 log.Printf("%d total", page.Total)
+```
+
+### Mailboxes
+
+Mailboxes are the sending identities available to an org; there is no
+separate "sender address" concept. `ListSendable` is the source for a
+compose "from" picker: it returns only mailboxes that are active on a
+verified domain.
+
+```go
+sendable, _ := client.Mailboxes.ListSendable(context.Background())
+for _, mb := range sendable {
+	log.Println(mb.Email, mb.DisplayName)
+}
+
+displayName := "Ministry of Health"
+mb, err := client.Mailboxes.Create(context.Background(), taifamail.CreateMailboxParams{
+	Email:       "notifications@health.go.ke",
+	DisplayName: &displayName,
+	DomainID:    domainID,
+})
+if err != nil {
+	log.Fatal(err)
+}
+
+// Deactivate without deleting.
+mb, _ = client.Mailboxes.SetActive(context.Background(), mb.ID, false)
+```
+
+`Contacts.BulkSend` takes a `MailboxID` (wire field `mailbox_id`) rather than
+a sender address:
+
+```go
+res, _ := client.Contacts.BulkSend(context.Background(), listID, taifamail.BulkSendParams{
+	MailboxID: mb.ID,
+	Subject:   "Notice for {{name}}",
+	HTML:      "<p>Hello {{name}}</p>",
+})
 ```
 
 ### CSV uploads

@@ -13,6 +13,8 @@ type Client struct {
 	Emails *Emails
 	// Domains registers, verifies, and transfers sending domains.
 	Domains *Domains
+	// Mailboxes manages the org's sending identities.
+	Mailboxes *Mailboxes
 	// Contacts manages subscriber lists and bulk sends.
 	Contacts *Contacts
 	// Suppressions manages the do-not-send list.
@@ -76,6 +78,7 @@ func New(apiKey string, opts ...Option) *Client {
 	c := &Client{transport: t}
 	c.Emails = &Emails{http: t}
 	c.Domains = &Domains{http: t}
+	c.Mailboxes = &Mailboxes{http: t}
 	c.Contacts = &Contacts{http: t}
 	c.Suppressions = &Suppressions{http: t}
 	c.Templates = &Templates{http: t}

@@ -282,6 +282,29 @@ type DomainCheck struct {
 	ID       string `json:"id,omitempty"`
 }
 
+// -- mailboxes ----------------------------------------------------------------
+
+// Mailbox is a sending identity for the active org. There is no separate
+// "sender address" concept: every send path validates its from address
+// against an active mailbox on a verified domain.
+type Mailbox struct {
+	ID          string `json:"id"`
+	Email       string `json:"email"`
+	DisplayName string `json:"display_name,omitempty"`
+	DomainID    string `json:"domain_id"`
+	IsActive    bool   `json:"is_active"`
+	IsSandbox   bool   `json:"is_sandbox"`
+	CreatedAt   string `json:"created_at"`
+}
+
+// CreateMailboxParams is the body for Mailboxes.Create. DisplayName maps to
+// the wire field display_name and DomainID maps to domain_id.
+type CreateMailboxParams struct {
+	Email       string  `json:"email"`
+	DisplayName *string `json:"display_name,omitempty"`
+	DomainID    string  `json:"domain_id"`
+}
+
 // -- contacts ---------------------------------------------------------------
 
 // ContactList is a subscriber list.
@@ -341,12 +364,12 @@ type CsvImportResult struct {
 // BulkSendParams is the body for Contacts.BulkSend. ContactListID is injected
 // automatically from the list id by BulkSend, so callers leave it unset.
 type BulkSendParams struct {
-	ContactListID   string   `json:"contact_list_id,omitempty"`
-	SenderAddressID string   `json:"sender_address_id"`
-	Subject         string   `json:"subject"`
-	HTML            string   `json:"html,omitempty"`
-	Text            string   `json:"text,omitempty"`
-	Tags            []string `json:"tags,omitempty"`
+	ContactListID string   `json:"contact_list_id,omitempty"`
+	MailboxID     string   `json:"mailbox_id"`
+	Subject       string   `json:"subject"`
+	HTML          string   `json:"html,omitempty"`
+	Text          string   `json:"text,omitempty"`
+	Tags          []string `json:"tags,omitempty"`
 }
 
 // BulkSendResult is the result of Contacts.BulkSend.
