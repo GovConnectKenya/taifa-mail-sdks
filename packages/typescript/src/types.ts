@@ -279,7 +279,7 @@ export interface CsvImportResult {
 
 /** Parameters for {@link Contacts.bulkSend}. */
 export interface BulkSendParams {
-  senderAddressId: string;
+  mailboxId: string;
   subject: string;
   html?: string | null;
   text?: string | null;
@@ -291,6 +291,34 @@ export interface BulkSendResult {
   queued: number;
   skipped: number;
   errors: string[];
+}
+
+// -- mailboxes ----------------------------------------------------------------
+
+/**
+ * A sending identity available to the org. Mailboxes replace the old
+ * "sender address" concept; every send path (transactional `from`, contacts
+ * bulk-send) validates against an active mailbox on a verified domain.
+ *
+ * Field names mirror the wire response as-is (no client-side transform),
+ * matching every other response type in this file (see {@link Domain},
+ * {@link Webhook}, etc.).
+ */
+export interface Mailbox {
+  id: string;
+  email: string;
+  display_name: string | null;
+  domain_id: string;
+  is_active: boolean;
+  is_sandbox: boolean;
+  created_at: string;
+}
+
+/** Parameters for {@link Mailboxes.create}. */
+export interface CreateMailboxParams {
+  email: string;
+  displayName?: string | null;
+  domainId: string;
 }
 
 // -- suppressions -----------------------------------------------------------

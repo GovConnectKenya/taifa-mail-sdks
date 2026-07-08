@@ -6,6 +6,7 @@
 import { HttpTransport } from './http';
 import { Emails } from './resources/emails';
 import { Domains } from './resources/domains';
+import { Mailboxes } from './resources/mailboxes';
 import { Contacts } from './resources/contacts';
 import { Suppressions } from './resources/suppressions';
 import { Templates } from './resources/templates';
@@ -33,6 +34,8 @@ export class TaifaMail {
   readonly emails: Emails;
   /** Register, verify, and transfer sending domains. */
   readonly domains: Domains;
+  /** Manage sending identities (mailboxes) available to the org. */
+  readonly mailboxes: Mailboxes;
   /** Manage subscriber lists and bulk sends. */
   readonly contacts: Contacts;
   /** Manage the do-not-send suppression list. */
@@ -46,6 +49,7 @@ export class TaifaMail {
     const http = new HttpTransport(options);
     this.emails = new Emails(http);
     this.domains = new Domains(http);
+    this.mailboxes = new Mailboxes(http);
     this.contacts = new Contacts(http);
     this.suppressions = new Suppressions(http);
     this.templates = new Templates(http);

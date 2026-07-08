@@ -79,7 +79,7 @@ class Contacts:
     def bulk_send(
         self,
         list_id: str,
-        sender_address_id: str,
+        mailbox_id: str,
         subject: str,
         html: Optional[str] = None,
         text: Optional[str] = None,
@@ -88,13 +88,14 @@ class Contacts:
         """Send a templated email to every contact in a list.
 
         ``contact_list_id`` is injected automatically from ``list_id``.
-        Subject/html/text may use ``{{email}}``, ``{{name}}``, and
-        ``{{metadata_key}}`` placeholders.
+        ``mailbox_id`` must be an active mailbox on a verified domain (see
+        the ``mailboxes`` resource). Subject/html/text may use
+        ``{{email}}``, ``{{name}}``, and ``{{metadata_key}}`` placeholders.
         """
         body = prune(
             {
                 "contact_list_id": list_id,
-                "sender_address_id": sender_address_id,
+                "mailbox_id": mailbox_id,
                 "subject": subject,
                 "html": html,
                 "text": text,

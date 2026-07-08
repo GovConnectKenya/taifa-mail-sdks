@@ -48,6 +48,25 @@ const events = await taifamail.emails.events(id);         // delivered / opened 
 await taifamail.emails.validate('someone@example.com');   // address check
 await taifamail.domains.list();                           // your sending domains
 
+// Mailboxes: the sending identities available to your institution. There is
+// no separate "sender address" concept - contacts.bulkSend() and every other
+// send path validate against an active mailbox on a verified domain.
+await taifamail.mailboxes.list();                          // every mailbox, any status
+await taifamail.mailboxes.listSendable();                  // active mailboxes on verified domains
+const mbx = await taifamail.mailboxes.create({
+  email: 'registry@ministry.gov.ke',
+  displayName: 'Registry',
+  domainId,
+});
+await taifamail.mailboxes.setActive(mbx.id, false);         // deactivate
+await taifamail.mailboxes.remove(mbx.id);
+
+await taifamail.contacts.bulkSend('cl_1', {
+  mailboxId: mbx.id,
+  subject: 'Notice for {{name}}',
+  html: '<p>Hi {{name}}</p>',
+});
+
 // Scheduling
 await taifamail.emails.send({ from, to, subject, html, sendAt: new Date(Date.now() + 3600_000) });
 ```

@@ -82,8 +82,10 @@ export class Contacts {
   }
 
   /**
-   * Send a templated email to every contact in a list. Subject/html/text may
-   * use `{{email}}`, `{{name}}`, and `{{metadata_key}}` placeholders.
+   * Send a templated email to every contact in a list. `mailboxId` must be
+   * an active mailbox on a verified domain (see the `mailboxes` resource).
+   * Subject/html/text may use `{{email}}`, `{{name}}`, and
+   * `{{metadata_key}}` placeholders.
    */
   bulkSend(listId: string, params: BulkSendParams): Promise<BulkSendResult> {
     return this.http.request<BulkSendResult>(
@@ -91,7 +93,7 @@ export class Contacts {
       `/v1/contacts/${encodeURIComponent(listId)}/send`,
       prune({
         contact_list_id: listId,
-        sender_address_id: params.senderAddressId,
+        mailbox_id: params.mailboxId,
         subject: params.subject,
         html: params.html,
         text: params.text,

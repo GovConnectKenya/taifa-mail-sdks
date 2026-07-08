@@ -19,6 +19,7 @@ from .errors import TaifaMailError
 from .resources.contacts import Contacts
 from .resources.domains import Domains
 from .resources.emails import Emails
+from .resources.mailboxes import Mailboxes
 from .resources.suppressions import Suppressions
 from .resources.templates import Templates
 from .resources.webhooks import Webhooks
@@ -28,6 +29,7 @@ __all__ = [
     "TaifaMailError",
     "Emails",
     "Domains",
+    "Mailboxes",
     "Contacts",
     "Suppressions",
     "Templates",

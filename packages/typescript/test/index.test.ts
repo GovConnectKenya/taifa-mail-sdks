@@ -171,13 +171,73 @@ describe('contacts', () => {
     expect(body).toEqual({ name: 'VIPs', icon_seed: 'abc' }); // description pruned
   });
 
-  it('bulkSend injects contact_list_id and renames sender field', async () => {
+  it('bulkSend injects contact_list_id and renames mailboxId -> mailbox_id', async () => {
     const { fn, calls } = mockFetch([{ status: 200, body: { queued: 2, skipped: 0, errors: [] } }]);
-    await client(fn).contacts.bulkSend('cl_9', { senderAddressId: 'sa_1', subject: 'Hi {{name}}' });
+    await client(fn).contacts.bulkSend('cl_9', { mailboxId: 'mbx_1', subject: 'Hi {{name}}' });
     const body = JSON.parse(calls[0]!.init.body as string);
     expect(body.contact_list_id).toBe('cl_9');
-    expect(body.sender_address_id).toBe('sa_1');
+    expect(body.mailbox_id).toBe('mbx_1');
+    expect(body.sender_address_id).toBeUndefined();
     expect(calls[0]!.url).toBe('https://govconnect.ke/v1/contacts/cl_9/send');
+  });
+});
+
+describe('mailboxes', () => {
+  it('list fetches every mailbox', async () => {
+    const { fn, calls } = mockFetch([
+      { status: 200, body: [{ id: 'mbx_1', email: 'a@ministry.gov.ke', is_active: true }] },
+    ]);
+    const mailboxes = await client(fn).mailboxes.list();
+    expect(mailboxes[0]!.email).toBe('a@ministry.gov.ke');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/');
+    expect(calls[0]!.init.method).toBe('GET');
+  });
+
+  it('listSendable hits the dedicated sendable path', async () => {
+    const { fn, calls } = mockFetch([{ status: 200, body: [] }]);
+    await client(fn).mailboxes.listSendable();
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/sendable');
+  });
+
+  it('create maps displayName/domainId -> display_name/domain_id', async () => {
+    const { fn, calls } = mockFetch([
+      {
+        status: 201,
+        body: {
+          id: 'mbx_2',
+          email: 'b@ministry.gov.ke',
+          display_name: 'Registry',
+          domain_id: 'd_1',
+          is_active: true,
+          is_sandbox: false,
+          created_at: '2026-01-01T00:00:00Z',
+        },
+      },
+    ]);
+    const mbx = await client(fn).mailboxes.create({
+      email: 'b@ministry.gov.ke',
+      displayName: 'Registry',
+      domainId: 'd_1',
+    });
+    expect(mbx.id).toBe('mbx_2');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/');
+    const body = JSON.parse(calls[0]!.init.body as string);
+    expect(body).toEqual({ email: 'b@ministry.gov.ke', display_name: 'Registry', domain_id: 'd_1' });
+  });
+
+  it('setActive POSTs .../toggle with is_active', async () => {
+    const { fn, calls } = mockFetch([{ status: 200, body: { id: 'mbx_1', is_active: false } }]);
+    await client(fn).mailboxes.setActive('mbx_1', false);
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/mbx_1/toggle');
+    expect(calls[0]!.init.method).toBe('POST');
+    expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ is_active: false });
+  });
+
+  it('remove DELETEs by id', async () => {
+    const { fn, calls } = mockFetch([{ status: 204 }]);
+    await client(fn).mailboxes.remove('mbx_1');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/mbx_1');
+    expect(calls[0]!.init.method).toBe('DELETE');
   });
 });
 

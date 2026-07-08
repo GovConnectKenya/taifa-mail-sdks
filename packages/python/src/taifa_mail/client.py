@@ -8,6 +8,7 @@ from ._http import HttpTransport
 from .resources.contacts import Contacts
 from .resources.domains import Domains
 from .resources.emails import Emails
+from .resources.mailboxes import Mailboxes
 from .resources.suppressions import Suppressions
 from .resources.templates import Templates
 from .resources.webhooks import Webhooks
@@ -41,6 +42,8 @@ class TaifaMail:
         self.emails = Emails(http)
         #: Register, verify, and transfer sending domains.
         self.domains = Domains(http)
+        #: Manage sending identities (mailboxes) available to the org.
+        self.mailboxes = Mailboxes(http)
         #: Manage subscriber lists, contacts, CSV imports, and bulk sends.
         self.contacts = Contacts(http)
         #: Manage the do-not-send suppression list.

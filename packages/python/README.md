@@ -38,6 +38,17 @@ taifamail.emails.get(res["id"])                   # status
 taifamail.emails.validate({...})                  # dry-run: would this send?
 taifamail.domains.list()                          # your sending domains
 
+# Mailboxes: the sending identities available to your institution. There is
+# no separate "sender address" concept - contacts.bulk_send() and every other
+# send path validate against an active mailbox on a verified domain.
+taifamail.mailboxes.list()                          # every mailbox, any status
+taifamail.mailboxes.list_sendable()                 # active mailboxes on verified domains
+mbx = taifamail.mailboxes.create("registry@ministry.gov.ke", domain_id, display_name="Registry")
+taifamail.mailboxes.set_active(mbx["id"], False)    # deactivate
+taifamail.mailboxes.remove(mbx["id"])
+
+taifamail.contacts.bulk_send("cl_1", mbx["id"], "Notice for {{name}}", html="<p>Hi {{name}}</p>")
+
 # Scheduling
 from datetime import datetime, timedelta, timezone
 taifamail.emails.send({..., "send_at": datetime.now(timezone.utc) + timedelta(hours=1)})

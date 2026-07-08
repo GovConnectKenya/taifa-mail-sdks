@@ -22,6 +22,7 @@ export { TaifaMail } from './client';
 export { TaifaMailError } from './errors';
 export { Emails } from './resources/emails';
 export { Domains } from './resources/domains';
+export { Mailboxes } from './resources/mailboxes';
 export { Contacts } from './resources/contacts';
 export { Suppressions } from './resources/suppressions';
 export { Templates } from './resources/templates';
@@ -53,6 +54,8 @@ export type {
   DomainTransfer,
   DomainAvailability,
   DomainCheck,
+  Mailbox,
+  CreateMailboxParams,
   ContactList,
   Contact,
   ContactListDetail,
