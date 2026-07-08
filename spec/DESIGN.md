@@ -49,6 +49,14 @@ ruby/rust/python, PascalCase methods for dotnet/go-exported, etc.).
 (NICHE deferred unless trivial: nsProvider, bimi*, domainConnect* - OK to omit in
 v1; document as not-yet-covered. Do NOT fake them.)
 
+### mailboxes
+- `list() -> Mailbox[]`
+- `listSendable() -> Mailbox[]`     (active mailboxes on verified domains;
+   the "from" picker source - no separate sender-address concept)
+- `create({email, displayName?, domainId}) -> Mailbox`
+- `remove(id) -> void`
+- `setActive(id, isActive) -> Mailbox`   (POST .../toggle)
+
 ### contacts
 - `listLists() -> ContactList[]`
 - `createList({name, description?, iconSeed?}) -> ContactList`
@@ -58,8 +66,9 @@ v1; document as not-yet-covered. Do NOT fake them.)
 - `addContact(listId, {email, name?, metadata?}) -> Contact`
 - `removeContact(listId, contactId) -> void`
 - `uploadCsv(listId, fileBytes, filename) -> CsvImportResult`   (multipart field `file`)
-- `bulkSend(listId, {senderAddressId, subject, html?, text?, tags?}) -> BulkSendResult`
-   (sets contact_list_id = listId automatically)
+- `bulkSend(listId, {mailboxId, subject, html?, text?, tags?}) -> BulkSendResult`
+   (sets contact_list_id = listId automatically; mailboxId must be an active
+   mailbox on a verified domain)
 
 ### suppressions
 - `list({page=0, limit=50, search?}) -> Page<Suppression>`   (envelope items/total/page/limit)
@@ -92,8 +101,11 @@ v1; document as not-yet-covered. Do NOT fake them.)
 - Multipart uploads send exactly one field named `file`.
 - Wire mappings to honour: `from`->`from_`, `html`->`html_body` and
   `text`->`text_body` for templates ONLY (emails keep `html`/`text`),
-  `iconSeed`->`icon_seed`, `blocksJson`->`blocks_json`, `senderAddressId`->
-  `sender_address_id`, suppression `email`->`email_address`, `isActive`->`is_active`.
+  `iconSeed`->`icon_seed`, `blocksJson`->`blocks_json`, `mailboxId`->
+  `mailbox_id`, `displayName`->`display_name`, `domainId`->`domain_id`,
+  suppression `email`->`email_address`, `isActive`->`is_active`.
+- There is no "sender address" resource or field anywhere in the SDK surface;
+  it was fully replaced by `mailboxes` / `mailboxId`. Do not alias the old name.
 - Tests: each SDK ships a mock-transport / local-HTTP-server test that asserts at
   least: bearer header, `from_` mapping, batch bare-array, validate full body,
   one envelope (suppressions or deliveries) parse, and 429-retry-then-success.

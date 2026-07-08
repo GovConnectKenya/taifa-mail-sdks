@@ -8,7 +8,8 @@ ISO 8601; all UUIDs are strings on the wire. Pagination is **zero-based**
 
 Two list conventions coexist, faithfully preserved:
 - **bare array**: emails (list/search/scheduled/updates/events), domains list,
-  contact lists, templates, webhooks list.
+  mailboxes list (and mailboxes/sendable), contact lists, templates, webhooks
+  list.
 - **envelope** `{items,total,page,limit}`: suppressions list, webhook deliveries.
 
 Shared objects:
@@ -19,10 +20,13 @@ Shared objects:
   "application/octet-stream") }`.
 
 WIRE QUIRKS (must be honoured exactly):
-- The sender field serializes as the literal key **`from_`** (trailing
+- The `from` field serializes as the literal key **`from_`** (trailing
   underscore), NOT `from`. SDKs expose a clean `from` and map it to `from_`.
 - Contact + email-event `metadata` is the wire name (DB column is `metadata_`).
 - Webhook deliveries filter param is `status` (aliased).
+- There is no "sender address" concept. The sending identity is a
+  **mailbox** (see `## mailboxes` below); every send path validates the
+  `from` address against an active mailbox on a verified domain.
 
 ---
 
@@ -35,7 +39,8 @@ Address[]|null, `bcc` Address[]|null, `subject` string (req), `text` string|null
 `reply_to` Address|null, `send_at` datetime|null, `attachments` Attachment[]|null.
 Response: `{ id: string, status: string, message_id: string|null, rejection_reason: string|null }`.
 Quirks: `send_at` must be >now, >=now+1min, <=now+30d. Per-file and
-combined attachment cap 24 MiB -> 413. Bad base64 -> 400. Unverified sender -> 422.
+combined attachment cap 24 MiB -> 413. Bad base64 -> 400. `from_` not backed by
+an active mailbox on a verified domain -> 422.
 
 ### POST /v1/emails/batch  -> 202 BatchResponse
 Body: **bare array** of SendEmailRequest. Response: `{ total, sent, failed,
@@ -133,6 +138,37 @@ domain-connect/support.
 
 ---
 
+## mailboxes  (prefix /v1/mailboxes)
+
+Mailboxes are the sending identities available to an org. There is no
+separate "sender address" concept: every send path (transactional `from_`,
+broadcasts, contacts bulk-send) validates against an active mailbox on a
+verified domain.
+
+Mailbox: `{ id, email, display_name: string|null, domain_id, is_active: bool,
+is_sandbox: bool, created_at }`.
+
+### GET /v1/mailboxes/  -> 200 Mailbox[] (bare array)
+All mailboxes for the active org, any domain/verification/active status.
+### POST /v1/mailboxes/  -> 201 Mailbox  [scope mailboxes:write]
+Body: `{ email: string (req), display_name: string|null, domain_id: string (req) }`.
+409 if the address already exists; 422 if domain_id is not owned by the org.
+### GET /v1/mailboxes/sendable  -> 200 Mailbox[] (bare array)
+Only mailboxes where `is_active=true` AND the parent domain is verified. This
+is the **"from" picker source** for compose/broadcast/bulk-send UIs.
+### DELETE /v1/mailboxes/{id}  -> 204  [scope mailboxes:write]
+409 if referenced by a scheduled send or an in-flight broadcast.
+### POST /v1/mailboxes/{id}/toggle  -> 200 Mailbox  [scope mailboxes:write]
+Body: `{ is_active: bool (req) }`. Inactive mailboxes drop out of
+`/sendable` and are rejected as a send-from address (422).
+
+NOTE: `/v1/broadcasts` (Broadcasts tag in `openapi.json`) also keys its
+`mailbox_id` field the same way but is not yet promoted to the v1 SDK
+surface documented here - see `openapi.json` directly if a package needs
+broadcast support ahead of schedule.
+
+---
+
 ## contacts  (prefix /v1/contacts)
 
 ### GET /v1/contacts/  -> 200 ContactList[] (bare array)
@@ -153,9 +189,10 @@ Body: `{ email: string (req), name: string|null, metadata: object|null }`. 409 d
 ### POST /v1/contacts/{list_id}/upload  -> 200 `{ imported: int, skipped: int,
 errors: string[] }`  **multipart/form-data**, field `file`. Header row required.
 ### POST /v1/contacts/{list_id}/send  -> 200 `{ queued: int, skipped: int, errors: string[] }`
-Body BulkSend: `{ contact_list_id: string (req, ==list_id), sender_address_id:
+Body BulkSend: `{ contact_list_id: string (req, ==list_id), mailbox_id:
 string (req), subject: string (req), html: string|null, text: string|null, tags:
-string[]|null }`. Templating {{email}}/{{name}}/{{metadata_key}}.
+string[]|null }`. `mailbox_id` must be an active mailbox on a verified domain
+(see `## mailboxes`). Templating {{email}}/{{name}}/{{metadata_key}}.
 
 ---
 

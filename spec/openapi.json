@@ -1093,7 +1093,7 @@
           "emails"
         ],
         "summary": "Validate Email",
-        "description": "Dry-run validation - checks if an email WOULD send without actually sending.\nValidates: sender address, domain verification, account restrictions.",
+        "description": "Dry-run validation - checks if an email WOULD send without actually sending.\nValidates: mailbox, domain verification, account restrictions.",
         "operationId": "validate_email_v1_emails_validate_post",
         "requestBody": {
           "content": {
@@ -3201,7 +3201,7 @@
           "Broadcasts"
         ],
         "summary": "Send Broadcast",
-        "description": "Hand the broadcast off to a background Celery worker. We validate\ncontact-list + sender-address visibility up front, mark the row as\n`sending`, and the task does the heavy enumeration so the HTTP\nrequest stays fast even for 50k+ recipient lists.\n\nEach recipient ends up as a regular `Email` row with `broadcast_id`\nset, which feeds the event-driven counter rollup (delivered/bounced\n/opened/clicked) on the broadcast itself.",
+        "description": "Hand the broadcast off to a background Celery worker. We validate\ncontact-list + mailbox visibility up front, mark the row as\n`sending`, and the task does the heavy enumeration so the HTTP\nrequest stays fast even for 50k+ recipient lists.\n\nEach recipient ends up as a regular `Email` row with `broadcast_id`\nset, which feeds the event-driven counter rollup (delivered/bounced\n/opened/clicked) on the broadcast itself.",
         "operationId": "send_broadcast_v1_broadcasts__broadcast_id__send_post",
         "security": [
           {
@@ -4140,6 +4140,214 @@
           }
         }
       }
+    },
+    "/v1/mailboxes/": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "List Mailboxes",
+        "description": "List every mailbox (sending identity) registered to the active org, regardless of active/verification status. Mailboxes replace the old \"sender address\" concept; a mailbox is the unit government institutions send from.",
+        "operationId": "list_mailboxes_v1_mailboxes__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Mailboxes V1 Mailboxes  Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Create Mailbox",
+        "description": "Register a new mailbox (sending identity) on a domain owned by the org. A mailbox only becomes sendable once it is active AND its parent domain is verified - see GET /v1/mailboxes/sendable.",
+        "operationId": "create_mailbox_v1_mailboxes__post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/mailboxes/sendable": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "List Sendable Mailboxes",
+        "description": "List only mailboxes that can currently be used as a send-from identity: `is_active=true` AND the parent domain is verified. This is the \"from\" picker source for compose, broadcasts, and contact bulk-sends. Sending requires an active, allocated mailbox on a verified domain; there is no separate sender-address concept.",
+        "operationId": "list_sendable_mailboxes_v1_mailboxes_sendable_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Sendable Mailboxes V1 Mailboxes Sendable Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}": {
+      "delete": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Delete Mailbox",
+        "description": "Remove a mailbox. A mailbox that is referenced by scheduled sends or an in-flight broadcast cannot be deleted (409).",
+        "operationId": "delete_mailbox_v1_mailboxes__mailbox_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/toggle": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Toggle Mailbox",
+        "description": "Flip a mailbox's active flag. Inactive mailboxes are excluded from GET /v1/mailboxes/sendable and rejected as a send-from address (422).",
+        "operationId": "toggle_mailbox_v1_mailboxes__mailbox_id__toggle_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxToggleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4856,7 +5064,7 @@
             ],
             "title": "Contact List Id"
           },
-          "sender_address_id": {
+          "mailbox_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -4866,7 +5074,7 @@
                 "type": "null"
               }
             ],
-            "title": "Sender Address Id"
+            "title": "Mailbox Id"
           },
           "scheduled_at": {
             "anyOf": [
@@ -4936,7 +5144,7 @@
             ],
             "title": "Contact List Id"
           },
-          "sender_address_id": {
+          "mailbox_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -4946,7 +5154,7 @@
                 "type": "null"
               }
             ],
-            "title": "Sender Address Id"
+            "title": "Mailbox Id"
           },
           "name": {
             "type": "string",
@@ -5112,7 +5320,7 @@
           "org_id",
           "user_id",
           "contact_list_id",
-          "sender_address_id",
+          "mailbox_id",
           "name",
           "subject",
           "preheader",
@@ -5229,7 +5437,7 @@
             ],
             "title": "Contact List Id"
           },
-          "sender_address_id": {
+          "mailbox_id": {
             "anyOf": [
               {
                 "type": "string",
@@ -5239,7 +5447,7 @@
                 "type": "null"
               }
             ],
-            "title": "Sender Address Id"
+            "title": "Mailbox Id"
           },
           "scheduled_at": {
             "anyOf": [
@@ -5264,10 +5472,10 @@
             "format": "uuid",
             "title": "Contact List Id"
           },
-          "sender_address_id": {
+          "mailbox_id": {
             "type": "string",
             "format": "uuid",
-            "title": "Sender Address Id"
+            "title": "Mailbox Id"
           },
           "subject": {
             "type": "string",
@@ -5313,7 +5521,7 @@
         "type": "object",
         "required": [
           "contact_list_id",
-          "sender_address_id",
+          "mailbox_id",
           "subject"
         ],
         "title": "BulkSendRequest"
@@ -7479,9 +7687,9 @@
             "type": "integer",
             "title": "Emails This Month"
           },
-          "total_sender_addresses": {
+          "total_mailboxes": {
             "type": "integer",
-            "title": "Total Sender Addresses"
+            "title": "Total Mailboxes"
           },
           "total_delivered": {
             "type": "integer",
@@ -7511,7 +7719,7 @@
           "total_emails",
           "emails_today",
           "emails_this_month",
-          "total_sender_addresses",
+          "total_mailboxes",
           "total_delivered",
           "total_bounced",
           "total_rejected",
@@ -7949,7 +8157,7 @@
         ],
         "title": "SendEmailResponse"
       },
-      "SenderAddressCreateRequest": {
+      "MailboxCreateRequest": {
         "properties": {
           "email": {
             "type": "string",
@@ -7978,9 +8186,9 @@
           "email",
           "domain_id"
         ],
-        "title": "SenderAddressCreateRequest"
+        "title": "MailboxCreateRequest"
       },
-      "SenderAddressResponse": {
+      "MailboxResponse": {
         "properties": {
           "id": {
             "type": "string",
@@ -8031,9 +8239,9 @@
           "is_active",
           "created_at"
         ],
-        "title": "SenderAddressResponse"
+        "title": "MailboxResponse"
       },
-      "SenderToggleRequest": {
+      "MailboxToggleRequest": {
         "properties": {
           "is_active": {
             "type": "boolean",
@@ -8044,7 +8252,7 @@
         "required": [
           "is_active"
         ],
-        "title": "SenderToggleRequest"
+        "title": "MailboxToggleRequest"
       },
       "SkipStepRequest": {
         "properties": {

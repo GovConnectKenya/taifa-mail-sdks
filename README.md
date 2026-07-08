@@ -24,9 +24,13 @@ This is a spec-driven monorepo: every client wraps the same public API
 | Swift | [`TaifaMailSDK`](packages/swift) | SwiftPM (git tag) | ✅ v0.1.0 |
 | Go | [`taifamail`](packages/go) | git tag | ✅ v0.1.0 |
 
-Every client covers the same Core surface (emails, domains, contacts,
-suppressions, templates, webhooks), defined once in [`spec/SURFACE.md`](spec/SURFACE.md)
-and [`spec/DESIGN.md`](spec/DESIGN.md) and extracted from the live backend.
+Every client covers the same Core surface (emails, domains, mailboxes,
+contacts, suppressions, templates, webhooks), defined once in
+[`spec/SURFACE.md`](spec/SURFACE.md) and [`spec/DESIGN.md`](spec/DESIGN.md)
+and extracted from the live backend. Sending (transactional, broadcasts, and
+contact bulk-sends) always resolves to a **mailbox**: an active sending
+identity on a verified domain in your institution's account. There is no
+separate "sender address" concept.
 
 > **Git-based clients have their own repos** because their consumers resolve from
 > a repo root: Go ([`taifa-mail-go`](https://github.com/GovConnectKenya/taifa-mail-go)),
