@@ -110,7 +110,17 @@ try await taifamail.contacts.deleteList(listId)
 try await taifamail.contacts.addContact(listId, email: "a@x.com", name: "Ann")
 try await taifamail.contacts.removeContact(listId, contactId: contactId)
 try await taifamail.contacts.uploadCsv(listId, file: csvData, filename: "people.csv")
-try await taifamail.contacts.bulkSend(listId, senderAddressId: "sa_1", subject: "Hi {{name}}", html: "<p>...</p>")
+try await taifamail.contacts.bulkSend(listId, mailboxId: "mbx_1", subject: "Hi {{name}}", html: "<p>...</p>")
+```
+
+### mailboxes
+
+```swift
+try await taifamail.mailboxes.list()
+try await taifamail.mailboxes.listSendable()
+try await taifamail.mailboxes.create(email: "hello@yourdomain.com", displayName: "Hello", domainId: "dom_1")
+try await taifamail.mailboxes.remove(id)
+try await taifamail.mailboxes.setActive(id, isActive: false)
 ```
 
 ### suppressions
@@ -159,6 +169,12 @@ do {
     print(error.message)  // human-readable message
 }
 ```
+
+## Taifa Mail
+
+This SDK targets Taifa Mail, the government-email platform for Kenya. Mailboxes
+are sending identities (one email per mailbox); all send paths (transactional,
+bulk, broadcast) route through an active, verified mailbox.
 
 ## Notes
 

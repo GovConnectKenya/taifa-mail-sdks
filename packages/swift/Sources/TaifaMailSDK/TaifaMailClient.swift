@@ -3,8 +3,8 @@ import Foundation
 /// Taifa Mail API client.
 ///
 /// Construct it with your API key, then reach the resource groups:
-/// ``emails``, ``domains``, ``contacts``, ``suppressions``, ``templates``,
-/// and ``webhooks``.
+/// ``emails``, ``domains``, ``contacts``, ``mailboxes``, ``suppressions``,
+/// ``templates``, and ``webhooks``.
 ///
 /// ```swift
 /// let taifamail = TaifaMailClient(apiKey: "tfm_k_...")
@@ -22,6 +22,8 @@ public final class TaifaMailClient {
     public let domains: Domains
     /// Manage subscriber lists and bulk sends.
     public let contacts: Contacts
+    /// Manage sending identities (mailboxes).
+    public let mailboxes: Mailboxes
     /// Manage the do-not-send suppression list.
     public let suppressions: Suppressions
     /// Manage reusable email templates.
@@ -35,6 +37,7 @@ public final class TaifaMailClient {
         self.emails = Emails(transport)
         self.domains = Domains(transport)
         self.contacts = Contacts(transport)
+        self.mailboxes = Mailboxes(transport)
         self.suppressions = Suppressions(transport)
         self.templates = Templates(transport)
         self.webhooks = Webhooks(transport)

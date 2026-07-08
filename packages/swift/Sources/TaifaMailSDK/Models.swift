@@ -464,6 +464,27 @@ public struct DomainCheck: Decodable {
     public let id: String?
 }
 
+// MARK: - Mailboxes
+
+/// A mailbox (sending identity) registered to an organization.
+public struct Mailbox: Decodable {
+    public let id: String
+    public let email: String
+    public let displayName: String?
+    public let domainId: String
+    public let isActive: Bool
+    public let isSandbox: Bool
+    public let createdAt: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, email, domainId
+        case displayName = "display_name"
+        case isActive = "is_active"
+        case isSandbox = "is_sandbox"
+        case createdAt = "created_at"
+    }
+}
+
 // MARK: - Contacts
 
 /// A subscriber list.

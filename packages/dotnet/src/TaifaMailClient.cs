@@ -13,8 +13,8 @@ namespace TaifaMail.Sdk
     /// <remarks>
     /// The full Core API surface is exposed through resource groups:
     /// <see cref="Emails"/>, <see cref="Domains"/>, <see cref="Contacts"/>,
-    /// <see cref="Suppressions"/>, <see cref="Templates"/>, and
-    /// <see cref="Webhooks"/>. A handful of shortcut methods on the client itself
+    /// <see cref="Mailboxes"/>, <see cref="Suppressions"/>, <see cref="Templates"/>,
+    /// and <see cref="Webhooks"/>. A handful of shortcut methods on the client itself
     /// cover the most common email operations.
     /// </remarks>
     /// <example>
@@ -41,6 +41,9 @@ namespace TaifaMail.Sdk
         /// <summary>Manage subscriber lists and bulk sends.</summary>
         public ContactsResource Contacts { get; }
 
+        /// <summary>Manage sending identities (mailboxes).</summary>
+        public MailboxesResource Mailboxes { get; }
+
         /// <summary>Manage the do-not-send suppression list.</summary>
         public SuppressionsResource Suppressions { get; }
 
@@ -61,6 +64,7 @@ namespace TaifaMail.Sdk
             Emails = new EmailsResource(_transport);
             Domains = new DomainsResource(_transport);
             Contacts = new ContactsResource(_transport);
+            Mailboxes = new MailboxesResource(_transport);
             Suppressions = new SuppressionsResource(_transport);
             Templates = new TemplatesResource(_transport);
             Webhooks = new WebhooksResource(_transport);

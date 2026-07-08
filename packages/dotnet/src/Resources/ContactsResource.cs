@@ -63,13 +63,13 @@ namespace TaifaMail.Sdk
         /// use <c>{{email}}</c>, <c>{{name}}</c>, and <c>{{metadata_key}}</c>
         /// placeholders. The list id is injected as <c>contact_list_id</c>.
         /// </summary>
-        public Task<BulkSendResult> BulkSendAsync(string listId, string senderAddressId, string subject,
+        public Task<BulkSendResult> BulkSendAsync(string listId, string mailboxId, string subject,
             string? html = null, string? text = null, IEnumerable<string>? tags = null, CancellationToken ct = default)
             => _transport.RequestAsync<BulkSendResult>(HttpMethod.Post, $"v1/contacts/{Uri.EscapeDataString(listId)}/send",
                 Wire.Prune(new Dictionary<string, object?>
                 {
                     ["contact_list_id"] = listId,
-                    ["sender_address_id"] = senderAddressId,
+                    ["mailbox_id"] = mailboxId,
                     ["subject"] = subject,
                     ["html"] = html,
                     ["text"] = text,

@@ -66,7 +66,7 @@ public final class Contacts {
     /// field is injected automatically to match `listId`.
     public func bulkSend(
         _ listId: String,
-        senderAddressId: String,
+        mailboxId: String,
         subject: String,
         html: String? = nil,
         text: String? = nil,
@@ -74,7 +74,7 @@ public final class Contacts {
     ) async throws -> BulkSendResult {
         let body = RequestBody([
             ("contact_list_id", .string(listId)),
-            ("sender_address_id", .string(senderAddressId)),
+            ("mailbox_id", .string(mailboxId)),
             ("subject", .string(subject)),
             ("html", html.map(JSONValue.string)),
             ("text", text.map(JSONValue.string)),

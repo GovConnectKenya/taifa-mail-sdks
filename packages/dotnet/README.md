@@ -42,6 +42,20 @@ await taifamail.ValidateAsync("someone@example.com");      // address check
 
 // Scheduling
 await taifamail.SendAsync(new SendEmail { /* … */, SendAt = DateTimeOffset.UtcNow.AddHours(1) });
+
+// Domains
+var domains = await taifamail.Domains.ListAsync();
+await taifamail.Domains.CreateAsync("send.yourdomain.com");
+
+// Mailboxes (sending identities)
+var mailboxes = await taifamail.Mailboxes.ListAsync();
+var sendable = await taifamail.Mailboxes.ListSendableAsync();
+await taifamail.Mailboxes.CreateAsync(email: "hello@yourdomain.com", domainId: "dom_1", displayName: "Hello");
+await taifamail.Mailboxes.SetActiveAsync(id, isActive: false);
+
+// Contacts & bulk send
+var lists = await taifamail.Contacts.ListListsAsync();
+await taifamail.Contacts.BulkSendAsync(listId, mailboxId: "mbx_1", subject: "Hi {{name}}", html: "<p>...</p>");
 ```
 
 ### Dependency injection
@@ -55,6 +69,12 @@ services.AddSingleton(sp =>
         apiKey: config["TaifaMail:ApiKey"]!,
         httpClient: sp.GetRequiredService<IHttpClientFactory>().CreateClient()));
 ```
+
+### Taifa Mail
+
+This SDK targets Taifa Mail, the government-email platform for Kenya. Mailboxes
+are sending identities (one email per mailbox); all send paths (transactional,
+bulk, broadcast) route through an active, verified mailbox.
 
 ### Errors & retries
 
