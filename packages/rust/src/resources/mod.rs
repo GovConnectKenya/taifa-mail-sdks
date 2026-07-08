@@ -1,10 +1,11 @@
 //! Resource handles. Each is a thin wrapper over the shared transport, grouped
-//! by API area: [`Emails`], [`Domains`], [`Contacts`], [`Suppressions`],
-//! [`Templates`], and [`Webhooks`].
+//! by API area: [`Emails`], [`Domains`], [`Mailboxes`], [`Contacts`],
+//! [`Suppressions`], [`Templates`], and [`Webhooks`].
 
 mod contacts;
 mod domains;
 mod emails;
+mod mailboxes;
 mod suppressions;
 mod templates;
 mod webhooks;
@@ -12,6 +13,7 @@ mod webhooks;
 pub use contacts::Contacts;
 pub use domains::Domains;
 pub use emails::Emails;
+pub use mailboxes::Mailboxes;
 pub use suppressions::Suppressions;
 pub use templates::Templates;
 pub use webhooks::Webhooks;

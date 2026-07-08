@@ -1,8 +1,8 @@
 # taifa-mail (Ruby)
 
 Ruby SDK for the [Taifa Mail](https://govconnect.ke) API. Send email, manage
-domains, contacts, suppressions, templates, and webhooks. Zero runtime
-dependencies (standard library only). Ruby 3.0+.
+domains, mailboxes, contacts, suppressions, templates, and webhooks. Zero
+runtime dependencies (standard library only). Ruby 3.0+.
 
 ## Install
 
@@ -34,9 +34,9 @@ result = client.emails.send(
 puts result[:id]
 ```
 
-The client exposes six resources: `emails`, `domains`, `contacts`,
-`suppressions`, `templates`, and `webhooks`. Methods return parsed Ruby
-`Hash`/`Array` values with symbol keys.
+The client exposes seven resources: `emails`, `domains`, `mailboxes`,
+`contacts`, `suppressions`, `templates`, and `webhooks`. Methods return
+parsed Ruby `Hash`/`Array` values with symbol keys.
 
 ### Addresses
 
@@ -63,6 +63,29 @@ check = client.emails.validate(from: "hi@you.io", to: "a@example.com", subject: 
 puts check[:can_send]
 ```
 
+### Mailboxes
+
+```ruby
+# List all mailboxes for the active org.
+client.mailboxes.list
+
+# List only active mailboxes on verified domains (sendable addresses).
+client.mailboxes.list_sendable
+
+# Create a new mailbox on a domain.
+client.mailboxes.create(
+  email: "support@yourdomain.com",
+  display_name: "Support Team",
+  domain_id: "dom_123"
+)
+
+# Toggle a mailbox's active state.
+client.mailboxes.set_active("mbox_456", true)
+
+# Remove a mailbox.
+client.mailboxes.remove("mbox_456")
+```
+
 ### Contacts and CSV upload
 
 ```ruby
@@ -73,7 +96,7 @@ client.contacts.upload_csv(list[:id], "contacts.csv", filename: "contacts.csv")
 
 client.contacts.bulk_send(
   list[:id],
-  sender_address_id: "sa_123",
+  mailbox_id: "mbox_123",
   subject: "Hello {{name}}",
   html: "<p>Hi {{name}}</p>"
 )

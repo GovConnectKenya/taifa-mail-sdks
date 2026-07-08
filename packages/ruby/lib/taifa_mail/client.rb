@@ -3,6 +3,7 @@
 require_relative "transport"
 require_relative "resources/emails"
 require_relative "resources/domains"
+require_relative "resources/mailboxes"
 require_relative "resources/contacts"
 require_relative "resources/suppressions"
 require_relative "resources/templates"
@@ -25,6 +26,8 @@ module TaifaMail
     attr_reader :emails
     # @return [TaifaMail::Resources::Domains] register, verify, transfer domains
     attr_reader :domains
+    # @return [TaifaMail::Resources::Mailboxes] manage sending identities
+    attr_reader :mailboxes
     # @return [TaifaMail::Resources::Contacts] manage lists and bulk sends
     attr_reader :contacts
     # @return [TaifaMail::Resources::Suppressions] manage the do-not-send list
@@ -42,6 +45,7 @@ module TaifaMail
       transport = Transport.new(api_key: api_key, base_url: base_url, max_retries: max_retries, timeout: timeout)
       @emails = Resources::Emails.new(transport)
       @domains = Resources::Domains.new(transport)
+      @mailboxes = Resources::Mailboxes.new(transport)
       @contacts = Resources::Contacts.new(transport)
       @suppressions = Resources::Suppressions.new(transport)
       @templates = Resources::Templates.new(transport)

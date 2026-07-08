@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use crate::error::Result;
 use crate::http::HttpTransport;
-use crate::resources::{Contacts, Domains, Emails, Suppressions, Templates, Webhooks};
+use crate::resources::{Contacts, Domains, Emails, Mailboxes, Suppressions, Templates, Webhooks};
 
 const DEFAULT_TIMEOUT_SECS: u64 = 30;
 const DEFAULT_MAX_RETRIES: u32 = 3;
@@ -43,6 +43,7 @@ impl TaifaMailBuilder {
         Ok(TaifaMail {
             emails: Emails::new(http.clone()),
             domains: Domains::new(http.clone()),
+            mailboxes: Mailboxes::new(http.clone()),
             contacts: Contacts::new(http.clone()),
             suppressions: Suppressions::new(http.clone()),
             templates: Templates::new(http.clone()),
@@ -72,6 +73,7 @@ impl TaifaMailBuilder {
 pub struct TaifaMail {
     emails: Emails,
     domains: Domains,
+    mailboxes: Mailboxes,
     contacts: Contacts,
     suppressions: Suppressions,
     templates: Templates,
@@ -104,6 +106,11 @@ impl TaifaMail {
     /// Register, verify, and transfer sending domains.
     pub fn domains(&self) -> &Domains {
         &self.domains
+    }
+
+    /// Manage sending identities (mailboxes).
+    pub fn mailboxes(&self) -> &Mailboxes {
+        &self.mailboxes
     }
 
     /// Manage subscriber lists and bulk sends.

@@ -98,16 +98,16 @@ module TaifaMail
       # {{email}}, {{name}}, and {{metadata_key}} placeholders.
       #
       # @param list_id [String]
-      # @param sender_address_id [String]
+      # @param mailbox_id [String]
       # @param subject [String]
       # @param html [String, nil]
       # @param text [String, nil]
       # @param tags [Array<String>, nil]
       # @return [Hash] { queued:, skipped:, errors: }
-      def bulk_send(list_id, sender_address_id:, subject:, html: nil, text: nil, tags: nil)
+      def bulk_send(list_id, mailbox_id:, subject:, html: nil, text: nil, tags: nil)
         body = Util.prune(
           contact_list_id: list_id,
-          sender_address_id: sender_address_id,
+          mailbox_id: mailbox_id,
           subject: subject,
           html: html,
           text: text,

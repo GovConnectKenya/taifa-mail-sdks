@@ -642,6 +642,64 @@ pub struct DomainCheck {
     pub id: Option<String>,
 }
 
+// -- mailboxes ---------------------------------------------------------------
+
+/// A mailbox (sending identity).
+#[derive(Debug, Clone, Deserialize)]
+pub struct Mailbox {
+    /// Mailbox id.
+    pub id: String,
+    /// Email address.
+    pub email: String,
+    /// Display name.
+    pub display_name: Option<String>,
+    /// Parent domain id.
+    pub domain_id: String,
+    /// Whether this mailbox is active (available for sending).
+    pub is_active: bool,
+    /// Whether this mailbox is in sandbox mode.
+    #[serde(default)]
+    pub is_sandbox: bool,
+    /// Creation time.
+    pub created_at: String,
+}
+
+/// Request body to create a mailbox.
+#[derive(Debug, Clone, Serialize)]
+pub struct CreateMailbox {
+    /// Email address.
+    pub email: String,
+    /// Display name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    /// Parent domain id.
+    pub domain_id: String,
+}
+
+impl CreateMailbox {
+    /// Start a create-mailbox request with email and domain_id.
+    pub fn new(email: impl Into<String>, domain_id: impl Into<String>) -> Self {
+        Self {
+            email: email.into(),
+            display_name: None,
+            domain_id: domain_id.into(),
+        }
+    }
+
+    /// Set the display name.
+    pub fn display_name(mut self, display_name: impl Into<String>) -> Self {
+        self.display_name = Some(display_name.into());
+        self
+    }
+}
+
+/// Request body to toggle a mailbox active state.
+#[derive(Debug, Clone, Serialize)]
+pub struct ToggleMailbox {
+    /// Whether to activate or deactivate.
+    pub is_active: bool,
+}
+
 // -- contacts ---------------------------------------------------------------
 
 /// A subscriber list.
@@ -809,8 +867,8 @@ pub struct CsvImportResult {
 pub struct BulkSend {
     /// The list id (set automatically by the SDK).
     pub contact_list_id: String,
-    /// The verified sender address id.
-    pub sender_address_id: String,
+    /// The mailbox id to send from.
+    pub mailbox_id: String,
     /// Subject line (may use `{{placeholders}}`).
     pub subject: String,
     /// HTML body.
@@ -825,12 +883,12 @@ pub struct BulkSend {
 }
 
 impl BulkSend {
-    /// Start a bulk-send body with a sender address id and subject. The list id
+    /// Start a bulk-send body with a mailbox id and subject. The list id
     /// is filled in by [`crate::resources::Contacts::bulk_send`].
-    pub fn new(sender_address_id: impl Into<String>, subject: impl Into<String>) -> Self {
+    pub fn new(mailbox_id: impl Into<String>, subject: impl Into<String>) -> Self {
         Self {
             contact_list_id: String::new(),
-            sender_address_id: sender_address_id.into(),
+            mailbox_id: mailbox_id.into(),
             subject: subject.into(),
             html: None,
             text: None,

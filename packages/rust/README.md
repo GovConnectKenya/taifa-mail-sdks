@@ -1,8 +1,8 @@
 # taifa-mail (Rust)
 
 Async Rust SDK for the [Taifa Mail](https://govconnect.ke) API. Send
-transactional and bulk email, manage sending domains, subscriber lists,
-suppressions, templates, and webhooks.
+transactional and bulk email, manage sending domains, mailboxes, subscriber
+lists, suppressions, templates, and webhooks.
 
 Built on `reqwest` and `serde`, with a single transport layer that handles
 bearer auth, JSON encoding/decoding, retries on `429`/`5xx` with backoff
@@ -106,6 +106,21 @@ client.domains().check_availability("send.yourdomain.com").await?;
 `mx_status` and `published_records` return `serde_json::Value` because their
 shapes vary by provider.
 
+### mailboxes
+
+```rust
+# async fn demo(client: &taifa_mail::TaifaMail) -> Result<(), taifa_mail::TaifaMailError> {
+use taifa_mail::CreateMailbox;
+
+client.mailboxes().list().await?;                           // all mailboxes
+client.mailboxes().list_sendable().await?;                  // active + verified domain
+let mbox = client.mailboxes().create(&CreateMailbox::new("support@yourdomain.com", "dom_123").display_name("Support Team")).await?;
+client.mailboxes().set_active(&mbox.id, true).await?;      // toggle active state
+client.mailboxes().remove(&mbox.id).await?;                // remove a mailbox
+# Ok(())
+# }
+```
+
 ### contacts
 
 ```rust
@@ -115,12 +130,13 @@ use taifa_mail::{AddContact, BulkSend, CreateList};
 let list = client.contacts().create_list(&CreateList::new("Newsletter")).await?;
 client.contacts().add_contact(&list.id, &AddContact::new("reader@ex.com").name("Reader")).await?;
 client.contacts().upload_csv(&list.id, std::fs::read("contacts.csv").unwrap(), "contacts.csv").await?;
-client.contacts().bulk_send(&list.id, &BulkSend::new("snd_1", "Hello {{name}}").html("<p>hi {{name}}</p>")).await?;
+client.contacts().bulk_send(&list.id, &BulkSend::new("mbox_123", "Hello {{name}}").html("<p>hi {{name}}</p>")).await?;
 # Ok(())
 # }
 ```
 
-`bulk_send` sets `contact_list_id` to the given list id automatically.
+`bulk_send` sets `contact_list_id` to the given list id automatically. The `mailbox_id` parameter is the id of the mailbox to send from (see `mailboxes().list_sendable()`).
+
 
 ### suppressions
 

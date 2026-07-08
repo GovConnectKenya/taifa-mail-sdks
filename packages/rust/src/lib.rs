@@ -1,9 +1,10 @@
 //! Async Rust SDK for the [Taifa Mail](https://govconnect.ke) API.
 //!
-//! Send transactional and bulk email, manage sending domains, subscriber
-//! lists, suppressions, templates, and webhooks. Built on `reqwest` + `serde`,
-//! with a single transport layer that owns bearer auth, JSON, retries on
-//! `429`/`5xx` (honouring `Retry-After`), and error mapping to [`TaifaMailError`].
+//! Send transactional and bulk email, manage sending domains, mailboxes,
+//! subscriber lists, suppressions, templates, and webhooks. Built on
+//! `reqwest` + `serde`, with a single transport layer that owns bearer auth,
+//! JSON, retries on `429`/`5xx` (honouring `Retry-After`), and error mapping
+//! to [`TaifaMailError`].
 //!
 //! # Quickstart
 //!
@@ -29,8 +30,9 @@
 //! ```
 //!
 //! Resources are reached through accessor methods: [`TaifaMail::emails`],
-//! [`TaifaMail::domains`], [`TaifaMail::contacts`], [`TaifaMail::suppressions`],
-//! [`TaifaMail::templates`], and [`TaifaMail::webhooks`].
+//! [`TaifaMail::domains`], [`TaifaMail::mailboxes`], [`TaifaMail::contacts`],
+//! [`TaifaMail::suppressions`], [`TaifaMail::templates`], and
+//! [`TaifaMail::webhooks`].
 
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
@@ -44,4 +46,4 @@ mod resources;
 pub use client::{TaifaMail, TaifaMailBuilder};
 pub use error::{TaifaMailError, Result};
 pub use models::*;
-pub use resources::{Contacts, Domains, Emails, Suppressions, Templates, Webhooks};
+pub use resources::{Contacts, Domains, Emails, Mailboxes, Suppressions, Templates, Webhooks};
