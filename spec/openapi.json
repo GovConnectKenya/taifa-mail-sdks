@@ -2,15 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Taifa Mail API (public)",
-    "description": "Email sending platform by Taifa Mail",
+    "description": "Official email platform for government and public institutions - Taifa Mail",
     "version": "1.0.0"
   },
-  "servers": [
-    {
-      "url": "https://govconnect.ke",
-      "description": "Taifa Mail production"
-    }
-  ],
   "paths": {
     "/v1/domains/": {
       "get": {
@@ -49,7 +43,7 @@
           "domains"
         ],
         "summary": "Create Domain Endpoint",
-        "description": "Create a new domain with DKIM keys and DNS records.",
+        "description": "Add a domain. ICTA-first: an org can only add a domain that is a\nsubdomain of one ICTA has already approved (it inherits that approval).\nBrand-new apex domains arrive via an ICTA allocation request, not here.",
         "operationId": "create_domain_endpoint_v1_domains__post",
         "requestBody": {
           "content": {
@@ -97,7 +91,7 @@
           "domains"
         ],
         "summary": "Check Domain Availability Endpoint",
-        "description": "Eager check used by the add-domain UI: looks up taifamail-verify TXTs in\npublic DNS and tells the caller whether the domain is free to claim on\nthis account.\n\nResponse shape:\n    {\n        \"available\": bool,\n        \"reason\": null | \"already_on_this_account\" | \"in_use_by_other_account\" | \"stale_records_detected\",\n        \"detail\": str | null,   # only when available=False\n        \"stale_tokens\": int | null  # only when reason == \"stale_records_detected\"\n    }",
+        "description": "Eager check used by the add-domain UI: looks up taifa-verify TXTs in\npublic DNS and tells the caller whether the domain is free to claim on\nthis account.\n\nResponse shape:\n    {\n        \"available\": bool,\n        \"reason\": null | \"already_on_this_account\" | \"in_use_by_other_account\" | \"stale_records_detected\",\n        \"detail\": str | null,   # only when available=False\n        \"stale_tokens\": int | null  # only when reason == \"stale_records_detected\"\n    }",
         "operationId": "check_domain_availability_endpoint_v1_domains_check_availability_get",
         "security": [
           {
@@ -235,7 +229,7 @@
           "domains"
         ],
         "summary": "Verify Domain Endpoint",
-        "description": "Trigger DNS verification for a domain.",
+        "description": "Trigger DNS verification for a domain. ICTA-first: a domain can only be\nverified once ICTA has approved it (hosting_approved_at is set, either\ndirectly or inherited from an approved parent domain).",
         "operationId": "verify_domain_endpoint_v1_domains__domain_id__verify_post",
         "security": [
           {
@@ -328,6 +322,66 @@
         }
       }
     },
+    "/v1/domains/{domain_id}/mail-hosting": {
+      "post": {
+        "tags": [
+          "Domains",
+          "domains"
+        ],
+        "summary": "Set Mail Hosting Endpoint",
+        "description": "Enable or disable native mailbox hosting for a domain.\n\nOnce enabled (on a verified domain), the org can allocate mailboxes on it\nand Dovecot/Postfix serve them via the mail_virtual_* SQL views. Disabling\nhides the domain from those views, which stops IMAP auth and inbound\ndelivery on the next lookup, but does not delete mailbox rows or maildirs.",
+        "operationId": "set_mail_hosting_endpoint_v1_domains__domain_id__mail_hosting_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Domain Id"
+            }
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Enabled"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DomainResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/domains/{domain_id}/published-records": {
       "get": {
         "tags": [
@@ -385,6 +439,54 @@
         "summary": "Diagnose Domain Endpoint",
         "description": "Detect DNS issues and return actionable diagnostics.",
         "operationId": "diagnose_domain_endpoint_v1_domains__domain_id__diagnose_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Domain Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/domains/{domain_id}/dns-report": {
+      "get": {
+        "tags": [
+          "Domains",
+          "domains"
+        ],
+        "summary": "Domain Dns Report",
+        "description": "Full DNS health report for the caller's own domain: SPF/DKIM/DMARC/MX/\nreturn-path/BIMI with misconfig detection and exact Taifa Mail fix-it\nrecords, graded A-F. Uses the domain's real DKIM key so recommendations\nare exact.",
+        "operationId": "domain_dns_report_v1_domains__domain_id__dns_report_get",
         "security": [
           {
             "HTTPBearer": []
@@ -711,6 +813,112 @@
         }
       }
     },
+    "/v1/domains/{domain_id}/mailbox-account": {
+      "get": {
+        "tags": [
+          "Domains",
+          "domains"
+        ],
+        "summary": "Domain Mailbox Account",
+        "description": "Look up (for the signed-in owner) their Workspace account + orgs, so the\nself-serve mailbox flow can offer to link an org or create a new one.",
+        "operationId": "domain_mailbox_account_v1_domains__domain_id__mailbox_account_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Domain Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/domains/{domain_id}/provision-mailbox": {
+      "post": {
+        "tags": [
+          "Domains",
+          "domains"
+        ],
+        "summary": "Provision Domain Mailbox",
+        "description": "Self-serve: create an IMAP/POP mailbox on the owner's verified domain and\nturn the bridge on. Returns the connection details + one-time password.",
+        "operationId": "provision_domain_mailbox_v1_domains__domain_id__provision_mailbox_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Domain Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionMailboxBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/domains/{domain_id}/transfer": {
       "post": {
         "tags": [
@@ -718,7 +926,7 @@
           "domains"
         ],
         "summary": "Initiate Domain Transfer Endpoint",
-        "description": "Begin a source-initiated transfer of this domain to another account.\n\nRuns the hard preconditions (no active transfer, no in-flight broadcasts\nor scheduled emails, target must be an TaifaMail user), then emails the target\na 7-day accept link. Ownership does not move until the target accepts and\nthe 24-hour cool-off elapses.",
+        "description": "Begin a source-initiated transfer of this domain to another account.\n\nRuns the hard preconditions (no active transfer, no in-flight broadcasts\nor scheduled emails, target must be a Taifa Mail user), then emails the target\na 7-day accept link. Ownership does not move until the target accepts and\nthe 24-hour cool-off elapses.",
         "operationId": "initiate_domain_transfer_endpoint_v1_domains__domain_id__transfer_post",
         "security": [
           {
@@ -923,7 +1131,7 @@
           "emails"
         ],
         "summary": "Batch Send",
-        "description": "Send batch emails. Up to 500 emails per request.",
+        "description": "Send batch emails (up to MAX_BATCH_SIZE per request).",
         "operationId": "batch_send_v1_emails_batch_post",
         "requestBody": {
           "content": {
@@ -999,7 +1207,7 @@
           "emails"
         ],
         "summary": "Cancel Scheduled Email",
-        "description": "Cancel a scheduled email before it sends.",
+        "description": "Cancel a scheduled or still-queued email before it sends.\n\nA queued cancel is best-effort: the send worker skips any email whose\nstatus is no longer 'queued' (its idempotency guard), so setting\n'cancelled' stops it unless the worker had already started relaying it.",
         "operationId": "cancel_scheduled_email_v1_emails_scheduled__email_id__delete",
         "security": [
           {
@@ -1093,7 +1301,7 @@
           "emails"
         ],
         "summary": "Validate Email",
-        "description": "Dry-run validation - checks if an email WOULD send without actually sending.\nValidates: mailbox, domain verification, account restrictions.",
+        "description": "Dry-run validation - checks if an email WOULD send without actually sending.\nValidates: sender address, domain verification, account restrictions.",
         "operationId": "validate_email_v1_emails_validate_post",
         "requestBody": {
           "content": {
@@ -1989,6 +2197,957 @@
                 "schema": {}
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "List Mailboxes",
+        "description": "List mailboxes in the caller's active workspace, optionally by domain.\n\n`sendable=true` narrows to mailboxes that can actually send right now\n(active + on a verified domain) - the compose/broadcast From picker.",
+        "operationId": "list_mailboxes_v1_mailboxes_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Domain Id"
+            }
+          },
+          {
+            "name": "sendable",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Sendable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxResponse"
+                  },
+                  "title": "Response List Mailboxes V1 Mailboxes Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Create Mailbox",
+        "description": "Create a mailbox and mint its first app password (returned once).",
+        "operationId": "create_mailbox_v1_mailboxes_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxCreateResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/sendable": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "List Sendable",
+        "description": "Mailboxes that can send right now (active + on a verified domain). Path\nform of ``GET /v1/mailboxes?sendable=true`` for SDK clients that call the\npath. Declared before ``/{mailbox_id}`` so it isn't captured as an id.",
+        "operationId": "list_sendable_v1_mailboxes_sendable_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List Sendable V1 Mailboxes Sendable Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/mailboxes/mine": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "List My Mailboxes",
+        "description": "Mailboxes assigned to the current caller in their active workspace.\n\nAccessible to any authenticated org member (no owner/admin requirement).\nDeclared before GET /{mailbox_id} so 'mine' isn't parsed as a mailbox id.",
+        "operationId": "list_my_mailboxes_v1_mailboxes_mine_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MailboxResponse"
+                  },
+                  "type": "array",
+                  "title": "Response List My Mailboxes V1 Mailboxes Mine Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Get Mailbox",
+        "operationId": "get_mailbox_v1_mailboxes__mailbox_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Update Mailbox",
+        "description": "Update display name and/or quota.",
+        "operationId": "update_mailbox_v1_mailboxes__mailbox_id__patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MailboxUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Delete Mailbox",
+        "operationId": "delete_mailbox_v1_mailboxes__mailbox_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/suspend": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Suspend Mailbox",
+        "operationId": "suspend_mailbox_v1_mailboxes__mailbox_id__suspend_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/activate": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Activate Mailbox",
+        "operationId": "activate_mailbox_v1_mailboxes__mailbox_id__activate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MailboxResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/credentials": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "List Credentials",
+        "operationId": "list_credentials_v1_mailboxes__mailbox_id__credentials_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CredentialResponse"
+                  },
+                  "title": "Response List Credentials V1 Mailboxes  Mailbox Id  Credentials Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Mint Credential",
+        "description": "Mint a new app password for this mailbox. Plaintext returned once.",
+        "operationId": "mint_credential_v1_mailboxes__mailbox_id__credentials_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredentialMintRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CredentialMintResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/credentials/{credential_id}": {
+      "delete": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Revoke Credential",
+        "operationId": "revoke_credential_v1_mailboxes__mailbox_id__credentials__credential_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          },
+          {
+            "name": "credential_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Credential Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/password": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Set Mailbox Password",
+        "description": "Set (or rotate) the mailbox's primary password.\n\nAuthorised for the mailbox's assigned user (setting their own) OR an org\nowner/admin (setting/resetting it for any mailbox in the org) - the same\ncheck the inbox uses. App-password credentials for external clients are left\nintact. The chosen password is never echoed back.",
+        "operationId": "set_mailbox_password_v1_mailboxes__mailbox_id__password_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/autologin": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Create Mailbox Autologin",
+        "description": "Generate a one-click sign-in link that opens this mailbox in the webmail\non another device.\n\nOnly a user actually assigned to the mailbox can mint one (an admin who is\nnot assigned is refused). The link is served from the webmail host\n(WEBMAIL_URL) and establishes a mailbox-scoped session, so it opens the\ninbox directly - a session-transfer link, never a way to log in as someone\nelse. Short lived (15 min) and scoped to this single mailbox.",
+        "operationId": "create_mailbox_autologin_v1_mailboxes__mailbox_id__autologin_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/client-settings": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Get Client Settings",
+        "description": "IMAP/POP3/SMTP connection settings for configuring an external mail\nclient against this mailbox. Readable by the mailbox's assigned user or an\norg owner/admin (same access check as the inbox).",
+        "operationId": "get_client_settings_v1_mailboxes__mailbox_id__client_settings_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClientSettings"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/bulk": {
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Bulk Create Mailboxes",
+        "description": "Bulk-create mailboxes from a CSV with header row:\nlocal_part,display_name,quota_gb,invitee_email\n\nEach row gets its own savepoint so one bad row doesn't abort the batch.\nReturns per-row results, including a one-time app password per created box.",
+        "operationId": "bulk_create_mailboxes_v1_mailboxes_bulk_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "domain_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Domain Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_bulk_create_mailboxes_v1_mailboxes_bulk_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/assignments": {
+      "get": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "List Assignments",
+        "description": "List users assigned to this mailbox. Readable by any org member.",
+        "operationId": "list_assignments_v1_mailboxes__mailbox_id__assignments_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AssignmentDetail"
+                  },
+                  "title": "Response List Assignments V1 Mailboxes  Mailbox Id  Assignments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Create Assignment",
+        "description": "Assign a user to this mailbox. Org owner/admin only.",
+        "operationId": "create_assignment_v1_mailboxes__mailbox_id__assignments_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignmentCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AssignmentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mailboxes/{mailbox_id}/assignments/{user_id}": {
+      "delete": {
+        "tags": [
+          "Mailboxes"
+        ],
+        "summary": "Delete Assignment",
+        "description": "Remove a user's assignment from this mailbox. Org owner/admin only.",
+        "operationId": "delete_assignment_v1_mailboxes__mailbox_id__assignments__user_id__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "mailbox_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Mailbox Id"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "User Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -4140,214 +5299,6 @@
           }
         }
       }
-    },
-    "/v1/mailboxes/": {
-      "get": {
-        "tags": [
-          "Mailboxes"
-        ],
-        "summary": "List Mailboxes",
-        "description": "List every mailbox (sending identity) registered to the active org, regardless of active/verification status. Mailboxes replace the old \"sender address\" concept; a mailbox is the unit government institutions send from.",
-        "operationId": "list_mailboxes_v1_mailboxes__get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/MailboxResponse"
-                  },
-                  "type": "array",
-                  "title": "Response List Mailboxes V1 Mailboxes  Get"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      },
-      "post": {
-        "tags": [
-          "Mailboxes"
-        ],
-        "summary": "Create Mailbox",
-        "description": "Register a new mailbox (sending identity) on a domain owned by the org. A mailbox only becomes sendable once it is active AND its parent domain is verified - see GET /v1/mailboxes/sendable.",
-        "operationId": "create_mailbox_v1_mailboxes__post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MailboxCreateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MailboxResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/v1/mailboxes/sendable": {
-      "get": {
-        "tags": [
-          "Mailboxes"
-        ],
-        "summary": "List Sendable Mailboxes",
-        "description": "List only mailboxes that can currently be used as a send-from identity: `is_active=true` AND the parent domain is verified. This is the \"from\" picker source for compose, broadcasts, and contact bulk-sends. Sending requires an active, allocated mailbox on a verified domain; there is no separate sender-address concept.",
-        "operationId": "list_sendable_mailboxes_v1_mailboxes_sendable_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/MailboxResponse"
-                  },
-                  "type": "array",
-                  "title": "Response List Sendable Mailboxes V1 Mailboxes Sendable Get"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ]
-      }
-    },
-    "/v1/mailboxes/{mailbox_id}": {
-      "delete": {
-        "tags": [
-          "Mailboxes"
-        ],
-        "summary": "Delete Mailbox",
-        "description": "Remove a mailbox. A mailbox that is referenced by scheduled sends or an in-flight broadcast cannot be deleted (409).",
-        "operationId": "delete_mailbox_v1_mailboxes__mailbox_id__delete",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "mailbox_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Mailbox Id"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/mailboxes/{mailbox_id}/toggle": {
-      "post": {
-        "tags": [
-          "Mailboxes"
-        ],
-        "summary": "Toggle Mailbox",
-        "description": "Flip a mailbox's active flag. Inactive mailboxes are excluded from GET /v1/mailboxes/sendable and rejected as a send-from address (422).",
-        "operationId": "toggle_mailbox_v1_mailboxes__mailbox_id__toggle_post",
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "mailbox_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid",
-              "title": "Mailbox Id"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/MailboxToggleRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MailboxResponse"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
     }
   },
   "components": {
@@ -4369,89 +5320,6 @@
           "email_address"
         ],
         "title": "AddSuppressionRequest"
-      },
-      "AddressResponse": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "email": {
-            "type": "string",
-            "title": "Email"
-          },
-          "display_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Display Name"
-          },
-          "domain": {
-            "type": "string",
-            "title": "Domain"
-          },
-          "domain_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Domain Id"
-          },
-          "is_active": {
-            "type": "boolean",
-            "title": "Is Active"
-          },
-          "can_send": {
-            "type": "boolean",
-            "title": "Can Send"
-          },
-          "receives_inbox": {
-            "type": "boolean",
-            "title": "Receives Inbox"
-          },
-          "forward_targets": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Forward Targets"
-          },
-          "forward_urls": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Forward Urls"
-          },
-          "forward_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Forward Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "email",
-          "display_name",
-          "domain",
-          "domain_id",
-          "is_active",
-          "can_send",
-          "receives_inbox"
-        ],
-        "title": "AddressResponse"
       },
       "AdminForceTransferRequest": {
         "properties": {
@@ -4550,6 +5418,74 @@
         },
         "type": "object",
         "title": "AdminReauthRequest"
+      },
+      "AdminRequestInfoIn": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "title": "Note",
+            "default": ""
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AdminRequestInfoItemIn"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "AdminRequestInfoIn"
+      },
+      "AdminRequestInfoItemIn": {
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "title": "Item Type"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_type",
+          "label"
+        ],
+        "title": "AdminRequestInfoItemIn"
+      },
+      "AdminSendingPauseRequest": {
+        "properties": {
+          "paused": {
+            "type": "boolean",
+            "title": "Paused"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "paused"
+        ],
+        "title": "AdminSendingPauseRequest"
       },
       "AdminSupportCreate": {
         "properties": {
@@ -4752,6 +5688,448 @@
         ],
         "title": "AdminWarnRequest"
       },
+      "AllocationDecision": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "approved_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Count"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "AllocationDecision"
+      },
+      "AllocationMessageIn": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "is_internal": {
+            "type": "boolean",
+            "title": "Is Internal",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "AllocationMessageIn"
+      },
+      "AllocationPendingRequestResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "org_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Org Id"
+          },
+          "domain_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain Id"
+          },
+          "domain_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain Name"
+          },
+          "request_kind": {
+            "type": "string",
+            "title": "Request Kind",
+            "default": "initial"
+          },
+          "requested_count": {
+            "type": "integer",
+            "title": "Requested Count"
+          },
+          "approved_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Count"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "global_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Global Note"
+          },
+          "letter_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letter Filename"
+          },
+          "letter_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letter Size"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "domains": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Domains",
+            "default": []
+          },
+          "outstanding_info_items": {
+            "type": "integer",
+            "title": "Outstanding Info Items",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "org_id",
+          "domain_id",
+          "requested_count",
+          "approved_count",
+          "status",
+          "decision_note",
+          "letter_filename",
+          "letter_size",
+          "created_at",
+          "decided_at"
+        ],
+        "title": "AllocationPendingRequestResponse"
+      },
+      "AllocationRequestResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "org_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Org Id"
+          },
+          "domain_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain Id"
+          },
+          "domain_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain Name"
+          },
+          "request_kind": {
+            "type": "string",
+            "title": "Request Kind",
+            "default": "initial"
+          },
+          "requested_count": {
+            "type": "integer",
+            "title": "Requested Count"
+          },
+          "approved_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Count"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "global_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Global Note"
+          },
+          "letter_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letter Filename"
+          },
+          "letter_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Letter Size"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "domains": {
+            "items": {
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Domains",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "org_id",
+          "domain_id",
+          "requested_count",
+          "approved_count",
+          "status",
+          "decision_note",
+          "letter_filename",
+          "letter_size",
+          "created_at",
+          "decided_at"
+        ],
+        "title": "AllocationRequestResponse"
+      },
+      "AllocationStatusResponse": {
+        "properties": {
+          "allowance": {
+            "type": "integer",
+            "title": "Allowance"
+          },
+          "used": {
+            "type": "integer",
+            "title": "Used"
+          },
+          "remaining": {
+            "type": "integer",
+            "title": "Remaining"
+          },
+          "hosting_approved": {
+            "type": "boolean",
+            "title": "Hosting Approved"
+          },
+          "pending_request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllocationPendingRequestResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "latest_decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllocationRequestResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowance",
+          "used",
+          "remaining",
+          "hosting_approved",
+          "pending_request",
+          "latest_decision"
+        ],
+        "title": "AllocationStatusResponse"
+      },
+      "AllowanceUpdate": {
+        "properties": {
+          "allowance": {
+            "type": "integer",
+            "title": "Allowance"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowance"
+        ],
+        "title": "AllowanceUpdate"
+      },
       "ApiKeyCreateRequest": {
         "properties": {
           "name": {
@@ -4881,6 +6259,271 @@
         ],
         "title": "ApiKeyResponse"
       },
+      "AppPasswordCreateRequest": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Name",
+            "default": "App password"
+          }
+        },
+        "type": "object",
+        "title": "AppPasswordCreateRequest"
+      },
+      "AppPasswordCreateResponse": {
+        "properties": {
+          "app_password": {
+            "$ref": "#/components/schemas/AppPasswordResponse"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "app_password",
+          "password"
+        ],
+        "title": "AppPasswordCreateResponse"
+      },
+      "AppPasswordResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created At"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "AppPasswordResponse"
+      },
+      "AssignmentCreateRequest": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role",
+            "default": "delegate"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id"
+        ],
+        "title": "AssignmentCreateRequest"
+      },
+      "AssignmentDetail": {
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "email": {
+            "type": "string",
+            "title": "Email"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "user_id",
+          "email",
+          "name",
+          "role"
+        ],
+        "title": "AssignmentDetail"
+      },
+      "AssignmentResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "mailbox_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mailbox Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mailbox_id",
+          "user_id",
+          "role"
+        ],
+        "title": "AssignmentResponse"
+      },
+      "Attachment": {
+        "properties": {
+          "part_id": {
+            "type": "string",
+            "title": "Part Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "part_id",
+          "filename",
+          "content_type",
+          "size"
+        ],
+        "title": "Attachment"
+      },
+      "AvatarBatchRequest": {
+        "properties": {
+          "emails": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Emails"
+          }
+        },
+        "type": "object",
+        "title": "AvatarBatchRequest"
+      },
+      "AvatarUploadRequest": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename"
+          },
+          "mime": {
+            "type": "string",
+            "maxLength": 120,
+            "title": "Mime"
+          },
+          "size": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "mime",
+          "size"
+        ],
+        "title": "AvatarUploadRequest"
+      },
+      "BatchResolveRequest": {
+        "properties": {
+          "emails": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Emails"
+          }
+        },
+        "type": "object",
+        "title": "BatchResolveRequest"
+      },
+      "Body_admin_upload_attachment_v1_admin_support__request_id__attachments_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_admin_upload_attachment_v1_admin_support__request_id__attachments_post"
+      },
       "Body_authorize_submit_oauth_authorize_post": {
         "properties": {
           "client_id": {
@@ -4928,6 +6571,139 @@
         ],
         "title": "Body_bulk_add_suppressions_v1_suppressions_bulk_post"
       },
+      "Body_bulk_create_mailboxes_v1_mailboxes_bulk_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_bulk_create_mailboxes_v1_mailboxes_bulk_post"
+      },
+      "Body_create_allocation_request_v1_allocation_requests_post": {
+        "properties": {
+          "domains": {
+            "type": "string",
+            "title": "Domains"
+          },
+          "letter": {
+            "type": "string",
+            "format": "binary",
+            "title": "Letter"
+          },
+          "request_kind": {
+            "type": "string",
+            "title": "Request Kind",
+            "default": "initial"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domains",
+          "letter"
+        ],
+        "title": "Body_create_allocation_request_v1_allocation_requests_post"
+      },
+      "Body_org_upload_attachment_v1_org_support__request_id__attachments_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_org_upload_attachment_v1_org_support__request_id__attachments_post"
+      },
+      "Body_post_allocation_attachment_admin_v1_admin_allocation_requests__request_id__attachments_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_post_allocation_attachment_admin_v1_admin_allocation_requests__request_id__attachments_post"
+      },
+      "Body_post_allocation_attachment_v1_allocation_requests__request_id__attachments_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "default": "supporting_document"
+          },
+          "info_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Info Item Id"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_post_allocation_attachment_v1_allocation_requests__request_id__attachments_post"
+      },
       "Body_token_oauth_token_post": {
         "properties": {
           "grant_type": {
@@ -4965,6 +6741,44 @@
           "grant_type"
         ],
         "title": "Body_token_oauth_token_post"
+      },
+      "Body_upload_attachment_v1_support__request_id__attachments_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "title": "File"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "info_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Info Item Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_attachment_v1_support__request_id__attachments_post"
       },
       "Body_upload_bimi_logo_v1_domains__domain_id__bimi_logo_post": {
         "properties": {
@@ -5465,6 +7279,94 @@
         "type": "object",
         "title": "BroadcastUpdateRequest"
       },
+      "BulkResponse": {
+        "properties": {
+          "created": {
+            "type": "integer",
+            "title": "Created"
+          },
+          "failed": {
+            "type": "integer",
+            "title": "Failed"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/BulkRowResult"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "required": [
+          "created",
+          "failed",
+          "rows"
+        ],
+        "title": "BulkResponse"
+      },
+      "BulkRowResult": {
+        "properties": {
+          "local_part": {
+            "type": "string",
+            "title": "Local Part"
+          },
+          "ok": {
+            "type": "boolean",
+            "title": "Ok"
+          },
+          "mailbox_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailbox Id"
+          },
+          "address": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Address"
+          },
+          "app_password": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Password"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "local_part",
+          "ok"
+        ],
+        "title": "BulkRowResult"
+      },
       "BulkSendRequest": {
         "properties": {
           "contact_list_id": {
@@ -5551,6 +7453,59 @@
           "errors"
         ],
         "title": "BulkSendResponse"
+      },
+      "ClientSettings": {
+        "properties": {
+          "imap_host": {
+            "type": "string",
+            "title": "Imap Host"
+          },
+          "imap_port": {
+            "type": "integer",
+            "title": "Imap Port"
+          },
+          "smtp_host": {
+            "type": "string",
+            "title": "Smtp Host"
+          },
+          "smtp_port": {
+            "type": "integer",
+            "title": "Smtp Port"
+          },
+          "pop_host": {
+            "type": "string",
+            "title": "Pop Host"
+          },
+          "pop_port": {
+            "type": "integer",
+            "title": "Pop Port"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "security": {
+            "type": "string",
+            "title": "Security",
+            "default": "SSL/TLS"
+          },
+          "webmail_url": {
+            "type": "string",
+            "title": "Webmail Url",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "imap_host",
+          "imap_port",
+          "smtp_host",
+          "smtp_port",
+          "pop_host",
+          "pop_port",
+          "username"
+        ],
+        "title": "ClientSettings"
       },
       "ContactCreateRequest": {
         "properties": {
@@ -5827,52 +7782,6 @@
         ],
         "title": "ContactResponse"
       },
-      "CreateAddressRequest": {
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
-          },
-          "domain_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Domain Id"
-          },
-          "display_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Display Name"
-          },
-          "forward_to": {
-            "items": {
-              "type": "string",
-              "format": "email"
-            },
-            "type": "array",
-            "title": "Forward To"
-          },
-          "forward_urls": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Forward Urls"
-          }
-        },
-        "type": "object",
-        "required": [
-          "email",
-          "domain_id"
-        ],
-        "title": "CreateAddressRequest"
-      },
       "CreateInviteConfiguratorRequest": {
         "properties": {
           "email": {
@@ -5900,6 +7809,29 @@
               }
             ],
             "title": "Setup Tasks"
+          },
+          "mailbox_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailbox Id"
+          },
+          "assignment_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assignment Role"
           }
         },
         "type": "object",
@@ -5934,6 +7866,14 @@
           "metadata": {
             "type": "object",
             "title": "Metadata"
+          },
+          "links": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Links"
           }
         },
         "type": "object",
@@ -5942,6 +7882,134 @@
           "subject"
         ],
         "title": "CreateSupportRequest"
+      },
+      "CreateUploadRequest": {
+        "properties": {
+          "filename": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "Filename"
+          },
+          "mime": {
+            "type": "string",
+            "maxLength": 255,
+            "title": "Mime",
+            "default": "application/octet-stream"
+          },
+          "size": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Size"
+          },
+          "access": {
+            "type": "string",
+            "title": "Access",
+            "default": "link"
+          },
+          "mailbox_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mailbox Id"
+          },
+          "expires_in_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expires In Days"
+          }
+        },
+        "type": "object",
+        "required": [
+          "filename",
+          "size"
+        ],
+        "title": "CreateUploadRequest"
+      },
+      "CredentialMintRequest": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Label",
+            "default": "App password"
+          }
+        },
+        "type": "object",
+        "title": "CredentialMintRequest"
+      },
+      "CredentialMintResponse": {
+        "properties": {
+          "credential": {
+            "$ref": "#/components/schemas/CredentialResponse"
+          },
+          "app_password": {
+            "type": "string",
+            "title": "App Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "credential",
+          "app_password"
+        ],
+        "title": "CredentialMintResponse"
+      },
+      "CredentialResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "mailbox_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Mailbox Id"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "last_used_at": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Used At"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "is_primary": {
+            "type": "boolean",
+            "title": "Is Primary",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "mailbox_id",
+          "label",
+          "active"
+        ],
+        "title": "CredentialResponse"
       },
       "CsvUploadResponse": {
         "properties": {
@@ -6105,6 +8173,35 @@
         ],
         "title": "DnsRecordResponse"
       },
+      "DomainBreakdown": {
+        "properties": {
+          "domain_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Domain Id"
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "mailboxes": {
+            "type": "integer",
+            "title": "Mailboxes"
+          },
+          "storage_used_bytes": {
+            "type": "integer",
+            "title": "Storage Used Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domain_id",
+          "domain",
+          "mailboxes",
+          "storage_used_bytes"
+        ],
+        "title": "DomainBreakdown"
+      },
       "DomainCreateRequest": {
         "properties": {
           "name": {
@@ -6117,6 +8214,41 @@
           "name"
         ],
         "title": "DomainCreateRequest"
+      },
+      "DomainDecisionIn": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "approved_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Count"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "title": "DomainDecisionIn"
       },
       "DomainListResponse": {
         "properties": {
@@ -6148,6 +8280,16 @@
               }
             ],
             "title": "Platform Warning"
+          },
+          "workspace_bridge": {
+            "type": "boolean",
+            "title": "Workspace Bridge",
+            "default": false
+          },
+          "mail_hosting_enabled": {
+            "type": "boolean",
+            "title": "Mail Hosting Enabled",
+            "default": false
           }
         },
         "type": "object",
@@ -6213,6 +8355,11 @@
               }
             ],
             "title": "Platform Warning"
+          },
+          "mail_hosting_enabled": {
+            "type": "boolean",
+            "title": "Mail Hosting Enabled",
+            "default": false
           }
         },
         "type": "object",
@@ -7077,6 +9224,97 @@
         ],
         "title": "EmailResponse"
       },
+      "EnvelopeItem": {
+        "properties": {
+          "uid": {
+            "type": "integer",
+            "title": "Uid"
+          },
+          "folder": {
+            "type": "string",
+            "title": "Folder"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "from_name": {
+            "type": "string",
+            "title": "From Name"
+          },
+          "from_addr": {
+            "type": "string",
+            "title": "From Addr"
+          },
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "To"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "seen": {
+            "type": "boolean",
+            "title": "Seen"
+          },
+          "flagged": {
+            "type": "boolean",
+            "title": "Flagged"
+          },
+          "answered": {
+            "type": "boolean",
+            "title": "Answered"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords",
+            "default": []
+          },
+          "has_attachments": {
+            "type": "boolean",
+            "title": "Has Attachments"
+          },
+          "snippet": {
+            "type": "string",
+            "title": "Snippet"
+          }
+        },
+        "type": "object",
+        "required": [
+          "uid",
+          "folder",
+          "subject",
+          "from_name",
+          "from_addr",
+          "to",
+          "date",
+          "seen",
+          "flagged",
+          "answered",
+          "has_attachments",
+          "snippet"
+        ],
+        "title": "EnvelopeItem"
+      },
+      "EscalateIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "EscalateIn"
+      },
       "FeaturesRequest": {
         "properties": {
           "enabled_features": {
@@ -7092,6 +9330,96 @@
           "enabled_features"
         ],
         "title": "FeaturesRequest"
+      },
+      "FlagsRequest": {
+        "properties": {
+          "seen": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen"
+          },
+          "flagged": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Flagged"
+          }
+        },
+        "type": "object",
+        "title": "FlagsRequest"
+      },
+      "FolderCount": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "unseen": {
+            "type": "integer",
+            "title": "Unseen",
+            "default": 0
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "FolderCount"
+      },
+      "FolderInfo": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "special_use": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Special Use"
+          },
+          "unseen": {
+            "type": "integer",
+            "title": "Unseen",
+            "default": 0
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "path"
+        ],
+        "title": "FolderInfo"
       },
       "ForgotPasswordRequest": {
         "properties": {
@@ -7216,6 +9544,23 @@
         ],
         "title": "ForwardedEmailResponse"
       },
+      "GlobalNoteIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "title": "GlobalNoteIn"
+      },
       "Granularity": {
         "type": "string",
         "enum": [
@@ -7236,6 +9581,82 @@
         },
         "type": "object",
         "title": "HTTPValidationError"
+      },
+      "InfoItemAnswerIn": {
+        "properties": {
+          "response_text": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Response Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "response_text"
+        ],
+        "title": "InfoItemAnswerIn"
+      },
+      "InfoItemIn": {
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "title": "Item Type"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_type",
+          "label"
+        ],
+        "title": "InfoItemIn"
+      },
+      "InfoItemResponseIn": {
+        "properties": {
+          "response_text": {
+            "type": "string",
+            "title": "Response Text"
+          }
+        },
+        "type": "object",
+        "required": [
+          "response_text"
+        ],
+        "title": "InfoItemResponseIn"
+      },
+      "InfoItemSpec": {
+        "properties": {
+          "item_type": {
+            "type": "string",
+            "title": "Item Type"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "item_type",
+          "label"
+        ],
+        "title": "InfoItemSpec"
       },
       "InvitePreview": {
         "properties": {
@@ -7401,6 +9822,140 @@
         ],
         "title": "InviteResponse"
       },
+      "JoinRequestCreate": {
+        "properties": {
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domain"
+        ],
+        "title": "JoinRequestCreate"
+      },
+      "LabelCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "color": {
+            "type": "string",
+            "maxLength": 9,
+            "title": "Color",
+            "default": "#006900"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 48
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "LabelCreate"
+      },
+      "LabelItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "color": {
+            "type": "string",
+            "title": "Color"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          },
+          "keyword": {
+            "type": "string",
+            "title": "Keyword"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "color",
+          "keyword",
+          "created_at"
+        ],
+        "title": "LabelItem"
+      },
+      "LabelUpdate": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "color": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 9
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Color"
+          },
+          "icon": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 48
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icon"
+          }
+        },
+        "type": "object",
+        "title": "LabelUpdate"
+      },
       "LoginRequest": {
         "properties": {
           "email": {
@@ -7438,6 +9993,599 @@
           "email"
         ],
         "title": "MagicLinkRequest"
+      },
+      "MailboxCreateRequest": {
+        "properties": {
+          "domain_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Domain Id"
+          },
+          "local_part": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Local Part"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "quota_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quota Bytes"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "person"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domain_id",
+          "local_part"
+        ],
+        "title": "MailboxCreateRequest"
+      },
+      "MailboxCreateResponse": {
+        "properties": {
+          "mailbox": {
+            "$ref": "#/components/schemas/MailboxResponse"
+          },
+          "app_password": {
+            "type": "string",
+            "title": "App Password"
+          },
+          "client_settings": {
+            "$ref": "#/components/schemas/ClientSettings"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mailbox",
+          "app_password",
+          "client_settings"
+        ],
+        "title": "MailboxCreateResponse"
+      },
+      "MailboxDashTrendPoint": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "mailboxes_total": {
+            "type": "integer",
+            "title": "Mailboxes Total"
+          },
+          "storage_used_bytes": {
+            "type": "integer",
+            "title": "Storage Used Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "mailboxes_total",
+          "storage_used_bytes"
+        ],
+        "title": "MailboxDashTrendPoint"
+      },
+      "MailboxDashboardSummary": {
+        "properties": {
+          "allowance": {
+            "type": "integer",
+            "title": "Allowance"
+          },
+          "mailboxes_active": {
+            "type": "integer",
+            "title": "Mailboxes Active"
+          },
+          "mailboxes_total": {
+            "type": "integer",
+            "title": "Mailboxes Total"
+          },
+          "allowance_used_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Allowance Used Pct"
+          },
+          "storage_used_bytes": {
+            "type": "integer",
+            "title": "Storage Used Bytes"
+          },
+          "storage_quota_bytes": {
+            "type": "integer",
+            "title": "Storage Quota Bytes"
+          },
+          "unlimited_mailboxes": {
+            "type": "integer",
+            "title": "Unlimited Mailboxes"
+          },
+          "storage_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Used At"
+          },
+          "by_domain": {
+            "items": {
+              "$ref": "#/components/schemas/DomainBreakdown"
+            },
+            "type": "array",
+            "title": "By Domain"
+          },
+          "by_type": {
+            "items": {
+              "$ref": "#/components/schemas/TypeBreakdown"
+            },
+            "type": "array",
+            "title": "By Type"
+          },
+          "near_quota": {
+            "type": "integer",
+            "title": "Near Quota"
+          },
+          "dormant": {
+            "type": "integer",
+            "title": "Dormant"
+          },
+          "suspended": {
+            "type": "integer",
+            "title": "Suspended"
+          },
+          "recently_created": {
+            "type": "integer",
+            "title": "Recently Created"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowance",
+          "mailboxes_active",
+          "mailboxes_total",
+          "allowance_used_pct",
+          "storage_used_bytes",
+          "storage_quota_bytes",
+          "unlimited_mailboxes",
+          "storage_used_at",
+          "by_domain",
+          "by_type",
+          "near_quota",
+          "dormant",
+          "suspended",
+          "recently_created"
+        ],
+        "title": "MailboxDashboardSummary"
+      },
+      "MailboxLoginRequest": {
+        "properties": {
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "address",
+          "password"
+        ],
+        "title": "MailboxLoginRequest"
+      },
+      "MailboxResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "domain_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Domain Id"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Id"
+          },
+          "local_part": {
+            "type": "string",
+            "title": "Local Part"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "maildir": {
+            "type": "string",
+            "title": "Maildir"
+          },
+          "quota_bytes": {
+            "type": "integer",
+            "title": "Quota Bytes"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "org_id",
+          "domain_id",
+          "user_id",
+          "local_part",
+          "address",
+          "display_name",
+          "type",
+          "maildir",
+          "quota_bytes",
+          "active"
+        ],
+        "title": "MailboxResponse"
+      },
+      "MailboxSettingsResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "quota": {
+            "$ref": "#/components/schemas/QuotaResponse"
+          },
+          "client_settings": {
+            "$ref": "#/components/schemas/ClientSettings"
+          },
+          "avatar_version": {
+            "type": "integer",
+            "title": "Avatar Version",
+            "default": 0
+          },
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "address",
+          "quota",
+          "client_settings"
+        ],
+        "title": "MailboxSettingsResponse"
+      },
+      "MailboxSettingsUpdateRequest": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          }
+        },
+        "type": "object",
+        "title": "MailboxSettingsUpdateRequest"
+      },
+      "MailboxTrendPoint": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "mailboxes_total": {
+            "type": "integer",
+            "title": "Mailboxes Total"
+          },
+          "storage_used_bytes": {
+            "type": "integer",
+            "title": "Storage Used Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "mailboxes_total",
+          "storage_used_bytes"
+        ],
+        "title": "MailboxTrendPoint"
+      },
+      "MailboxTrendResponse": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxTrendPoint"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "data"
+        ],
+        "title": "MailboxTrendResponse"
+      },
+      "MailboxUpdateRequest": {
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "quota_bytes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quota Bytes"
+          }
+        },
+        "type": "object",
+        "title": "MailboxUpdateRequest"
+      },
+      "MailboxUsageItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "type": {
+            "type": "string",
+            "title": "Type"
+          },
+          "domain": {
+            "type": "string",
+            "title": "Domain"
+          },
+          "active": {
+            "type": "boolean",
+            "title": "Active"
+          },
+          "quota_bytes": {
+            "type": "integer",
+            "title": "Quota Bytes"
+          },
+          "storage_used_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Used Bytes"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          },
+          "storage_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Used At"
+          },
+          "last_login_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Login At"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "address",
+          "display_name",
+          "type",
+          "domain",
+          "active",
+          "quota_bytes",
+          "storage_used_bytes",
+          "percent",
+          "storage_used_at",
+          "last_login_at",
+          "created_at"
+        ],
+        "title": "MailboxUsageItem"
+      },
+      "MailboxUsageList": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxUsageItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "title": "MailboxUsageList"
       },
       "MemberResponse": {
         "properties": {
@@ -7493,20 +10641,216 @@
         ],
         "title": "MemberResponse"
       },
-      "MessageIn": {
+      "MessageDetail": {
         "properties": {
-          "body": {
+          "uid": {
+            "type": "integer",
+            "title": "Uid"
+          },
+          "folder": {
             "type": "string",
-            "maxLength": 8000,
-            "minLength": 1,
-            "title": "Body"
+            "title": "Folder"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "from_name": {
+            "type": "string",
+            "title": "From Name"
+          },
+          "from_addr": {
+            "type": "string",
+            "title": "From Addr"
+          },
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "To"
+          },
+          "cc": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Cc"
+          },
+          "date": {
+            "type": "string",
+            "title": "Date"
+          },
+          "seen": {
+            "type": "boolean",
+            "title": "Seen"
+          },
+          "flagged": {
+            "type": "boolean",
+            "title": "Flagged"
+          },
+          "answered": {
+            "type": "boolean",
+            "title": "Answered"
+          },
+          "keywords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keywords",
+            "default": []
+          },
+          "message_id": {
+            "type": "string",
+            "title": "Message Id"
+          },
+          "reply_to": {
+            "type": "string",
+            "title": "Reply To",
+            "default": ""
+          },
+          "mailed_by": {
+            "type": "string",
+            "title": "Mailed By",
+            "default": ""
+          },
+          "signed_by": {
+            "type": "string",
+            "title": "Signed By",
+            "default": ""
+          },
+          "security": {
+            "type": "string",
+            "title": "Security",
+            "default": ""
+          },
+          "references": {
+            "type": "string",
+            "title": "References",
+            "default": ""
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html"
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/Attachment"
+            },
+            "type": "array",
+            "title": "Attachments"
           }
         },
         "type": "object",
         "required": [
-          "body"
+          "uid",
+          "folder",
+          "subject",
+          "from_name",
+          "from_addr",
+          "to",
+          "cc",
+          "date",
+          "seen",
+          "flagged",
+          "answered",
+          "message_id",
+          "attachments"
         ],
-        "title": "MessageIn"
+        "title": "MessageDetail"
+      },
+      "MessageListResponse": {
+        "properties": {
+          "folder": {
+            "type": "string",
+            "title": "Folder"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EnvelopeItem"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "folder",
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "MessageListResponse"
+      },
+      "MoveRequest": {
+        "properties": {
+          "to_folder": {
+            "type": "string",
+            "maxLength": 255,
+            "minLength": 1,
+            "title": "To Folder"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to_folder"
+        ],
+        "title": "MoveRequest"
+      },
+      "OkResponse": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "title": "Ok",
+            "default": true
+          }
+        },
+        "type": "object",
+        "title": "OkResponse"
+      },
+      "OrgEscalateIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "title": "OrgEscalateIn"
       },
       "OrgLogoRequest": {
         "properties": {
@@ -7524,6 +10868,61 @@
         },
         "type": "object",
         "title": "OrgLogoRequest"
+      },
+      "OrgMessageIn": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Body"
+          },
+          "is_internal": {
+            "type": "boolean",
+            "title": "Is Internal",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "OrgMessageIn"
+      },
+      "OrgMessageOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "author_role": {
+            "type": "string",
+            "title": "Author Role"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "is_internal": {
+            "type": "boolean",
+            "title": "Is Internal",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "author_role",
+          "body",
+          "created_at"
+        ],
+        "title": "OrgMessageOut"
       },
       "OrgResponse": {
         "properties": {
@@ -7579,6 +10978,28 @@
             },
             "type": "array",
             "title": "Invites"
+          },
+          "storage_quota_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Quota Bytes"
+          },
+          "storage_used": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Used"
           }
         },
         "type": "object",
@@ -7592,6 +11013,415 @@
           "invites"
         ],
         "title": "OrgResponse"
+      },
+      "OrgSupportDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "priority": {
+            "type": "string",
+            "title": "Priority"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "metadata": {
+            "type": "object",
+            "title": "Metadata"
+          },
+          "assigned_admin_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Admin Id"
+          },
+          "sla_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Due At"
+          },
+          "first_response_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Response At"
+          },
+          "escalated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalated At"
+          },
+          "escalation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Email"
+          },
+          "user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Name"
+          },
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/SupportMessageResponse"
+            },
+            "type": "array",
+            "title": "Messages"
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/SupportAttachmentResponse"
+            },
+            "type": "array",
+            "title": "Attachments"
+          },
+          "info_items": {
+            "items": {
+              "$ref": "#/components/schemas/SupportInfoItemResponse"
+            },
+            "type": "array",
+            "title": "Info Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "kind",
+          "subject",
+          "body",
+          "status",
+          "priority",
+          "tier",
+          "assigned_admin_id",
+          "sla_due_at",
+          "first_response_at",
+          "escalated_at",
+          "escalation_reason",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "OrgSupportDetail"
+      },
+      "OrgSupportRow": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "reference": {
+            "type": "string",
+            "title": "Reference"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "body": {
+            "type": "string",
+            "title": "Body"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "priority": {
+            "type": "string",
+            "title": "Priority"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
+          "metadata": {
+            "type": "object",
+            "title": "Metadata"
+          },
+          "assigned_admin_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Admin Id"
+          },
+          "sla_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Due At"
+          },
+          "first_response_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Response At"
+          },
+          "escalated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalated At"
+          },
+          "escalation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "user_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Email"
+          },
+          "user_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "User Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "reference",
+          "kind",
+          "subject",
+          "body",
+          "status",
+          "priority",
+          "tier",
+          "assigned_admin_id",
+          "sla_due_at",
+          "first_response_at",
+          "escalated_at",
+          "escalation_reason",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "OrgSupportRow"
+      },
+      "OrgSupportUpdate": {
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priority"
+          },
+          "assigned_admin_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Admin Id"
+          }
+        },
+        "type": "object",
+        "title": "OrgSupportUpdate"
+      },
+      "OrganisationRequest": {
+        "properties": {
+          "org_name": {
+            "type": "string",
+            "title": "Org Name"
+          },
+          "org_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Type"
+          },
+          "domain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Domain"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_name"
+        ],
+        "title": "OrganisationRequest",
+        "description": "Organisation-first onboarding branch: the first officer names their\ninstitution, records its type, and (optionally) its official domain."
       },
       "OverviewResponse": {
         "properties": {
@@ -7649,6 +11479,88 @@
         ],
         "title": "PersonaRequest"
       },
+      "PlatformMailboxDashboard": {
+        "properties": {
+          "orgs_with_hosting": {
+            "type": "integer",
+            "title": "Orgs With Hosting"
+          },
+          "mailboxes_total": {
+            "type": "integer",
+            "title": "Mailboxes Total"
+          },
+          "mailboxes_active": {
+            "type": "integer",
+            "title": "Mailboxes Active"
+          },
+          "storage_used_bytes": {
+            "type": "integer",
+            "title": "Storage Used Bytes"
+          },
+          "storage_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Used At"
+          },
+          "allocation_requests_pending": {
+            "type": "integer",
+            "title": "Allocation Requests Pending"
+          },
+          "orgs_at_capacity": {
+            "type": "integer",
+            "title": "Orgs At Capacity"
+          },
+          "orgs_near_capacity": {
+            "type": "integer",
+            "title": "Orgs Near Capacity"
+          },
+          "orgs_near_storage": {
+            "type": "integer",
+            "title": "Orgs Near Storage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "orgs_with_hosting",
+          "mailboxes_total",
+          "mailboxes_active",
+          "storage_used_bytes",
+          "storage_used_at",
+          "allocation_requests_pending",
+          "orgs_at_capacity",
+          "orgs_near_capacity",
+          "orgs_near_storage"
+        ],
+        "title": "PlatformMailboxDashboard"
+      },
+      "PlatformMailboxTrend": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period"
+          },
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/MailboxDashTrendPoint"
+            },
+            "type": "array",
+            "title": "Data"
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "data"
+        ],
+        "title": "PlatformMailboxTrend"
+      },
       "PlatformStatsResponse": {
         "properties": {
           "total_users": {
@@ -7687,10 +11599,6 @@
             "type": "integer",
             "title": "Emails This Month"
           },
-          "total_mailboxes": {
-            "type": "integer",
-            "title": "Total Mailboxes"
-          },
           "total_delivered": {
             "type": "integer",
             "title": "Total Delivered"
@@ -7719,7 +11627,6 @@
           "total_emails",
           "emails_today",
           "emails_this_month",
-          "total_mailboxes",
           "total_delivered",
           "total_bounced",
           "total_rejected",
@@ -7905,6 +11812,17 @@
               }
             ],
             "title": "Website"
+          },
+          "org_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Type"
           }
         },
         "type": "object",
@@ -7928,6 +11846,110 @@
           "done"
         ],
         "title": "ProgressPatchRequest"
+      },
+      "ProgressRequest": {
+        "properties": {
+          "step": {
+            "type": "integer",
+            "title": "Step"
+          },
+          "persona": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Persona"
+          }
+        },
+        "type": "object",
+        "required": [
+          "step"
+        ],
+        "title": "ProgressRequest",
+        "description": "Autosaved wizard position for resume. `step` is the current step index."
+      },
+      "ProvisionMailboxBody": {
+        "properties": {
+          "local_part": {
+            "type": "string",
+            "title": "Local Part"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "org_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Org Id"
+          },
+          "new_org_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "New Org Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "local_part"
+        ],
+        "title": "ProvisionMailboxBody"
+      },
+      "QuotaResponse": {
+        "properties": {
+          "used_bytes": {
+            "type": "integer",
+            "title": "Used Bytes",
+            "default": 0
+          },
+          "limit_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limit Bytes"
+          },
+          "percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Percent"
+          }
+        },
+        "type": "object",
+        "title": "QuotaResponse"
       },
       "RegisterRequest": {
         "properties": {
@@ -7976,6 +11998,292 @@
           "password"
         ],
         "title": "ResetPasswordRequest"
+      },
+      "ScheduleRequest": {
+        "properties": {
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "To"
+          },
+          "cc": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cc"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 998,
+            "title": "Subject",
+            "default": ""
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "html": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Html"
+          },
+          "in_reply_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Reply To"
+          },
+          "references": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "References"
+          },
+          "reply_uid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Uid"
+          },
+          "reply_folder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Folder"
+          },
+          "file_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Ids"
+          },
+          "send_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Send At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "to",
+          "send_at"
+        ],
+        "title": "ScheduleRequest",
+        "description": "A send queued for a future time (composer \"Schedule send\")."
+      },
+      "ScheduledItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "To"
+          },
+          "cc": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cc"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "send_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Send At"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "to",
+          "subject",
+          "send_at",
+          "status",
+          "created_at"
+        ],
+        "title": "ScheduledItem"
+      },
+      "SecurityPolicyResponse": {
+        "properties": {
+          "max_attempts": {
+            "type": "integer",
+            "title": "Max Attempts"
+          },
+          "lockout_minutes": {
+            "type": "integer",
+            "title": "Lockout Minutes"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_attempts",
+          "lockout_minutes",
+          "source"
+        ],
+        "title": "SecurityPolicyResponse"
+      },
+      "SecurityPolicyUpdate": {
+        "properties": {
+          "max_attempts": {
+            "type": "integer",
+            "title": "Max Attempts"
+          },
+          "lockout_minutes": {
+            "type": "integer",
+            "title": "Lockout Minutes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "max_attempts",
+          "lockout_minutes"
+        ],
+        "title": "SecurityPolicyUpdate"
+      },
+      "SelfForwardRequest": {
+        "properties": {
+          "destination_email": {
+            "type": "string",
+            "format": "email",
+            "title": "Destination Email"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": true
+          }
+        },
+        "type": "object",
+        "required": [
+          "destination_email"
+        ],
+        "title": "SelfForwardRequest"
+      },
+      "SelfForwardResponse": {
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "title": "Configured"
+          },
+          "destination_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Email"
+          },
+          "is_active": {
+            "type": "boolean",
+            "title": "Is Active",
+            "default": false
+          },
+          "last_delivered_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Delivered At"
+          },
+          "delivery_count": {
+            "type": "integer",
+            "title": "Delivery Count",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "configured"
+        ],
+        "title": "SelfForwardResponse"
       },
       "SendEmailRequest": {
         "properties": {
@@ -8157,14 +12465,37 @@
         ],
         "title": "SendEmailResponse"
       },
-      "MailboxCreateRequest": {
+      "SendRequest": {
         "properties": {
-          "email": {
-            "type": "string",
-            "format": "email",
-            "title": "Email"
+          "to": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "To"
           },
-          "display_name": {
+          "cc": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cc"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 998,
+            "title": "Subject",
+            "default": ""
+          },
+          "text": {
             "anyOf": [
               {
                 "type": "string"
@@ -8173,33 +12504,9 @@
                 "type": "null"
               }
             ],
-            "title": "Display Name"
+            "title": "Text"
           },
-          "domain_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Domain Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "email",
-          "domain_id"
-        ],
-        "title": "MailboxCreateRequest"
-      },
-      "MailboxResponse": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "email": {
-            "type": "string",
-            "title": "Email"
-          },
-          "display_name": {
+          "html": {
             "anyOf": [
               {
                 "type": "string"
@@ -8208,51 +12515,141 @@
                 "type": "null"
               }
             ],
-            "title": "Display Name"
+            "title": "Html"
           },
-          "domain_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Domain Id"
+          "in_reply_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "In Reply To"
           },
-          "is_active": {
-            "type": "boolean",
-            "title": "Is Active"
+          "references": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "References"
           },
-          "is_sandbox": {
-            "type": "boolean",
-            "title": "Is Sandbox",
-            "default": false
+          "reply_uid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Uid"
           },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
+          "reply_folder": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reply Folder"
+          },
+          "file_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Ids"
           }
         },
         "type": "object",
         "required": [
-          "id",
-          "email",
-          "display_name",
-          "domain_id",
-          "is_active",
-          "created_at"
+          "to"
         ],
-        "title": "MailboxResponse"
+        "title": "SendRequest"
       },
-      "MailboxToggleRequest": {
+      "SendResponse": {
         "properties": {
-          "is_active": {
+          "ok": {
             "type": "boolean",
-            "title": "Is Active"
+            "title": "Ok",
+            "default": true
+          },
+          "message_id": {
+            "type": "string",
+            "title": "Message Id"
           }
         },
         "type": "object",
         "required": [
-          "is_active"
+          "message_id"
         ],
-        "title": "MailboxToggleRequest"
+        "title": "SendResponse"
+      },
+      "SentDomainsResponse": {
+        "properties": {
+          "domains": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Domains"
+          }
+        },
+        "type": "object",
+        "required": [
+          "domains"
+        ],
+        "title": "SentDomainsResponse"
+      },
+      "SetLabelRequest": {
+        "properties": {
+          "keyword": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Keyword"
+          },
+          "on": {
+            "type": "boolean",
+            "title": "On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "keyword",
+          "on"
+        ],
+        "title": "SetLabelRequest"
+      },
+      "SetPasswordRequest": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Password"
+          }
+        },
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "SetPasswordRequest"
       },
       "SkipStepRequest": {
         "properties": {
@@ -8415,6 +12812,221 @@
         ],
         "title": "SmtpLogEntry"
       },
+      "StageAttachmentsResponse": {
+        "properties": {
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/StagedAttachment"
+            },
+            "type": "array",
+            "title": "Files"
+          }
+        },
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "title": "StageAttachmentsResponse"
+      },
+      "StagedAttachment": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "title": "File Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "content_type": {
+            "type": "string",
+            "title": "Content Type"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file_id",
+          "filename",
+          "content_type",
+          "size"
+        ],
+        "title": "StagedAttachment"
+      },
+      "StorageQuotaUpdate": {
+        "properties": {
+          "quota_bytes": {
+            "type": "integer",
+            "title": "Quota Bytes"
+          },
+          "retention_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Days"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quota_bytes"
+        ],
+        "title": "StorageQuotaUpdate"
+      },
+      "SupportAttachmentResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "message_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message Id"
+          },
+          "info_item_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Info Item Id"
+          },
+          "filename": {
+            "type": "string",
+            "title": "Filename"
+          },
+          "mime": {
+            "type": "string",
+            "title": "Mime"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "uploaded_role": {
+            "type": "string",
+            "title": "Uploaded Role"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "message_id",
+          "info_item_id",
+          "filename",
+          "mime",
+          "size",
+          "kind",
+          "uploaded_role",
+          "created_at"
+        ],
+        "title": "SupportAttachmentResponse"
+      },
+      "SupportInfoItemResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "item_type": {
+            "type": "string",
+            "title": "Item Type"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status"
+          },
+          "response_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Text"
+          },
+          "response_attachment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Attachment Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "item_type",
+          "label",
+          "required",
+          "status",
+          "response_text",
+          "response_attachment_id",
+          "created_at"
+        ],
+        "title": "SupportInfoItemResponse"
+      },
       "SupportMessageResponse": {
         "properties": {
           "id": {
@@ -8476,6 +13088,10 @@
             "type": "string",
             "title": "Priority"
           },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
           "metadata": {
             "type": "object",
             "title": "Metadata"
@@ -8491,6 +13107,53 @@
               }
             ],
             "title": "Assigned Admin Id"
+          },
+          "sla_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Due At"
+          },
+          "first_response_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Response At"
+          },
+          "escalated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalated At"
+          },
+          "escalation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Reason"
           },
           "created_at": {
             "type": "string",
@@ -8508,6 +13171,20 @@
             },
             "type": "array",
             "title": "Messages"
+          },
+          "attachments": {
+            "items": {
+              "$ref": "#/components/schemas/SupportAttachmentResponse"
+            },
+            "type": "array",
+            "title": "Attachments"
+          },
+          "info_items": {
+            "items": {
+              "$ref": "#/components/schemas/SupportInfoItemResponse"
+            },
+            "type": "array",
+            "title": "Info Items"
           }
         },
         "type": "object",
@@ -8519,7 +13196,12 @@
           "body",
           "status",
           "priority",
+          "tier",
           "assigned_admin_id",
+          "sla_due_at",
+          "first_response_at",
+          "escalated_at",
+          "escalation_reason",
           "created_at",
           "updated_at",
           "messages"
@@ -8557,6 +13239,10 @@
             "type": "string",
             "title": "Priority"
           },
+          "tier": {
+            "type": "string",
+            "title": "Tier"
+          },
           "metadata": {
             "type": "object",
             "title": "Metadata"
@@ -8572,6 +13258,53 @@
               }
             ],
             "title": "Assigned Admin Id"
+          },
+          "sla_due_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sla Due At"
+          },
+          "first_response_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Response At"
+          },
+          "escalated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalated At"
+          },
+          "escalation_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Escalation Reason"
           },
           "created_at": {
             "type": "string",
@@ -8593,7 +13326,12 @@
           "body",
           "status",
           "priority",
+          "tier",
           "assigned_admin_id",
+          "sla_due_at",
+          "first_response_at",
+          "escalated_at",
+          "escalation_reason",
           "created_at",
           "updated_at"
         ],
@@ -8782,6 +13520,34 @@
         ],
         "title": "TimeseriesResponse"
       },
+      "TopOrgItem": {
+        "properties": {
+          "org_id": {
+            "type": "string",
+            "title": "Org Id"
+          },
+          "org_name": {
+            "type": "string",
+            "title": "Org Name"
+          },
+          "mailboxes_active": {
+            "type": "integer",
+            "title": "Mailboxes Active"
+          },
+          "storage_used_bytes": {
+            "type": "integer",
+            "title": "Storage Used Bytes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "org_id",
+          "org_name",
+          "mailboxes_active",
+          "storage_used_bytes"
+        ],
+        "title": "TopOrgItem"
+      },
       "TransferAcceptRequest": {
         "properties": {
           "target_org_id": {
@@ -8849,7 +13615,7 @@
           "domain_limit"
         ],
         "title": "TransferEligibility",
-        "description": "Whether the authenticated user can accept an incoming transfer right\nnow. Lets the UI show a blocker before Accept."
+        "description": "Whether the authenticated user can accept an incoming transfer right\nnow. Lets the UI show a blocker (e.g. plan domain limit) before Accept."
       },
       "TransferInitiateRequest": {
         "properties": {
@@ -8894,62 +13660,28 @@
         ],
         "title": "TwoFaEnrollVerifyRequest"
       },
-      "UpdateAddressRequest": {
+      "TypeBreakdown": {
         "properties": {
-          "display_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Display Name"
+          "type": {
+            "type": "string",
+            "title": "Type"
           },
-          "is_active": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Is Active"
+          "count": {
+            "type": "integer",
+            "title": "Count"
           },
-          "forward_to": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string",
-                  "format": "email"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Forward To"
-          },
-          "forward_urls": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Forward Urls"
+          "storage_used_bytes": {
+            "type": "integer",
+            "title": "Storage Used Bytes"
           }
         },
         "type": "object",
-        "title": "UpdateAddressRequest"
+        "required": [
+          "type",
+          "count",
+          "storage_used_bytes"
+        ],
+        "title": "TypeBreakdown"
       },
       "UpdateMemberRequest": {
         "properties": {
@@ -9493,6 +14225,83 @@
         },
         "type": "object",
         "title": "WebhookUpdateRequest"
+      },
+      "app__api__admin__allocations__RequestInfoIn": {
+        "properties": {
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InfoItemSpec"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          }
+        },
+        "type": "object",
+        "title": "RequestInfoIn"
+      },
+      "app__api__allocations__MessageIn": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "MessageIn"
+      },
+      "app__api__org_support__RequestInfoIn": {
+        "properties": {
+          "note": {
+            "type": "string",
+            "maxLength": 8000,
+            "title": "Note",
+            "default": ""
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InfoItemIn"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items"
+        ],
+        "title": "RequestInfoIn"
+      },
+      "app__api__support__MessageIn": {
+        "properties": {
+          "body": {
+            "type": "string",
+            "maxLength": 8000,
+            "minLength": 1,
+            "title": "Body"
+          }
+        },
+        "type": "object",
+        "required": [
+          "body"
+        ],
+        "title": "MessageIn"
       }
     },
     "securitySchemes": {
@@ -9501,5 +14310,11 @@
         "scheme": "bearer"
       }
     }
-  }
+  },
+  "servers": [
+    {
+      "url": "https://govconnect.ke",
+      "description": "Taifa Mail production"
+    }
+  ]
 }

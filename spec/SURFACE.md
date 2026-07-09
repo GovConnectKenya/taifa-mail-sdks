@@ -8,8 +8,8 @@ ISO 8601; all UUIDs are strings on the wire. Pagination is **zero-based**
 
 Two list conventions coexist, faithfully preserved:
 - **bare array**: emails (list/search/scheduled/updates/events), domains list,
-  mailboxes list (and mailboxes/sendable), contact lists, templates, webhooks
-  list.
+  mailboxes list (and mailboxes/mine, mailboxes/sendable), contact lists,
+  templates, webhooks list.
 - **envelope** `{items,total,page,limit}`: suppressions list, webhook deliveries.
 
 Shared objects:
@@ -145,22 +145,60 @@ separate "sender address" concept: every send path (transactional `from_`,
 broadcasts, contacts bulk-send) validates against an active mailbox on a
 verified domain.
 
-Mailbox: `{ id, email, display_name: string|null, domain_id, is_active: bool,
-is_sandbox: bool, created_at }`.
+Mailbox (MailboxResponse): `{ id, org_id: string|null, domain_id, user_id:
+string|null, local_part, address, display_name: string|null, type, maildir,
+quota_bytes: int, active: bool }`. The full email is `address`; the active
+flag is `active`. There is no `email`, `is_active`, `is_sandbox`, or
+`created_at` field.
 
-### GET /v1/mailboxes/  -> 200 Mailbox[] (bare array)
+### GET /v1/mailboxes  -> 200 Mailbox[] (bare array)
 All mailboxes for the active org, any domain/verification/active status.
-### POST /v1/mailboxes/  -> 201 Mailbox  [scope mailboxes:write]
-Body: `{ email: string (req), display_name: string|null, domain_id: string (req) }`.
-409 if the address already exists; 422 if domain_id is not owned by the org.
+Query: `domain_id` string? (filter to one domain), `sendable` bool? (shortcut
+for the sendable view).
+### POST /v1/mailboxes  -> 201 MailboxCreateResponse  [scope mailboxes:write]
+Body MailboxCreateRequest: `{ domain_id: string (req), local_part: string (req,
+<=64), display_name: string|null, quota_bytes: int|null (>=0), user_id:
+string|null, type: string="person" }`. Response is NOT a bare Mailbox:
+`{ mailbox: Mailbox, app_password: string, client_settings: ClientSettings }`.
+ClientSettings: `{ imap_host, imap_port, smtp_host, smtp_port, pop_host,
+pop_port, username, security="SSL/TLS", webmail_url="" }`.
+### POST /v1/mailboxes/bulk  -> 200 BulkResponse
+**multipart/form-data**, field `file`; query `domain_id`. Response:
+`{ created: int, failed: int, rows: [{ local_part, ok: bool, mailbox_id:
+string|null, address: string|null, app_password: string|null, error:
+string|null }] }`.
+### GET /v1/mailboxes/mine  -> 200 Mailbox[] (bare array)
+Mailboxes assigned to the calling user.
 ### GET /v1/mailboxes/sendable  -> 200 Mailbox[] (bare array)
-Only mailboxes where `is_active=true` AND the parent domain is verified. This
-is the **"from" picker source** for compose/broadcast/bulk-send UIs.
+Only active mailboxes on verified domains. This is the **"from" picker source**
+for compose/broadcast/bulk-send UIs.
+### GET /v1/mailboxes/{id}  -> 200 Mailbox
+### PATCH /v1/mailboxes/{id}  -> 200 Mailbox
+Body MailboxUpdateRequest (partial): `{ display_name?, quota_bytes? (>=0) }`.
 ### DELETE /v1/mailboxes/{id}  -> 204  [scope mailboxes:write]
-409 if referenced by a scheduled send or an in-flight broadcast.
-### POST /v1/mailboxes/{id}/toggle  -> 200 Mailbox  [scope mailboxes:write]
-Body: `{ is_active: bool (req) }`. Inactive mailboxes drop out of
-`/sendable` and are rejected as a send-from address (422).
+### POST /v1/mailboxes/{id}/activate  -> 200 Mailbox  [scope mailboxes:write]
+Reactivate a suspended mailbox. No body.
+### POST /v1/mailboxes/{id}/suspend  -> 200 Mailbox
+No body. Suspended mailboxes drop out of `/sendable` and are rejected as a
+send-from address (422).
+### GET /v1/mailboxes/{id}/assignments  -> 200 Assignment[] (bare array)
+### POST /v1/mailboxes/{id}/assignments  -> 201 Assignment
+Body: `{ user_id: string (req), role: string="delegate" }`. Assignment:
+`{ id, mailbox_id, user_id, role }`.
+### DELETE /v1/mailboxes/{id}/assignments/{user_id}  -> 204
+### POST /v1/mailboxes/{id}/autologin  -> 200 (open object)
+No body. Returns a one-click webmail sign-in link.
+### GET /v1/mailboxes/{id}/client-settings  -> 200 ClientSettings
+IMAP/POP/SMTP connection settings (same shape as POST create above).
+### GET /v1/mailboxes/{id}/credentials  -> 200 Credential[] (bare array)
+Credential: `{ id, mailbox_id, label, last_used_at: datetime|null, active:
+bool, is_primary: bool }`.
+### POST /v1/mailboxes/{id}/credentials  -> 201 `{ credential: Credential, app_password: string }`
+Body: `{ label: string="App password" (<=100) }`. Mints an app password,
+returned once in `app_password`.
+### DELETE /v1/mailboxes/{id}/credentials/{credential_id}  -> 204
+### POST /v1/mailboxes/{id}/password  -> 200 (open object)
+Body: `{ password: string (req, 8-128) }`. Sets the mailbox password.
 
 NOTE: `/v1/broadcasts` (Broadcasts tag in `openapi.json`) also keys its
 `mailbox_id` field the same way but is not yet promoted to the v1 SDK

@@ -50,12 +50,27 @@ ruby/rust/python, PascalCase methods for dotnet/go-exported, etc.).
 v1; document as not-yet-covered. Do NOT fake them.)
 
 ### mailboxes
-- `list() -> Mailbox[]`
-- `listSendable() -> Mailbox[]`     (active mailboxes on verified domains;
+- `list({domainId?, sendable?}) -> Mailbox[]`
+- `listMine() -> Mailbox[]`          (mailboxes assigned to the caller)
+- `listSendable() -> Mailbox[]`      (active mailboxes on verified domains;
    the "from" picker source - no separate sender-address concept)
-- `create({email, displayName?, domainId}) -> Mailbox`
+- `create({domainId, localPart, displayName?, quotaBytes?, userId?, type?}) -> MailboxCreateResult`
+   (returns `{mailbox, appPassword, clientSettings}`, NOT a bare mailbox)
+- `bulkCreate(fileBytes, filename, {domainId}) -> BulkMailboxResult`   (multipart field `file`)
+- `get(id) -> Mailbox`
+- `update(id, {displayName?, quotaBytes?}) -> Mailbox`
 - `remove(id) -> void`
-- `setActive(id, isActive) -> Mailbox`   (POST .../toggle)
+- `activate(id) -> Mailbox`          (POST .../activate; reactivate a suspended mailbox)
+- `suspend(id) -> Mailbox`           (POST .../suspend; drops out of sendable)
+- `listAssignments(id) -> Assignment[]`
+- `assign(id, {userId, role?}) -> Assignment`
+- `unassign(id, userId) -> void`
+- `autologin(id) -> object`          (one-click webmail sign-in link)
+- `clientSettings(id) -> ClientSettings`
+- `listCredentials(id) -> Credential[]`
+- `mintCredential(id, {label?}) -> CredentialMintResult`   (returns `{credential, appPassword}`)
+- `revokeCredential(id, credentialId) -> void`
+- `setPassword(id, password) -> void`
 
 ### contacts
 - `listLists() -> ContactList[]`
@@ -103,7 +118,8 @@ v1; document as not-yet-covered. Do NOT fake them.)
   `text`->`text_body` for templates ONLY (emails keep `html`/`text`),
   `iconSeed`->`icon_seed`, `blocksJson`->`blocks_json`, `mailboxId`->
   `mailbox_id`, `displayName`->`display_name`, `domainId`->`domain_id`,
-  suppression `email`->`email_address`, `isActive`->`is_active`.
+  `localPart`->`local_part`, `quotaBytes`->`quota_bytes`, `userId`->`user_id`,
+  suppression `email`->`email_address`, webhook `isActive`->`is_active`.
 - There is no "sender address" resource or field anywhere in the SDK surface;
   it was fully replaced by `mailboxes` / `mailboxId`. Do not alias the old name.
 - Tests: each SDK ships a mock-transport / local-HTTP-server test that asserts at

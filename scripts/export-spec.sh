@@ -3,7 +3,9 @@
 # public (API-key) surface. Run from the repo root.
 set -euo pipefail
 BACKEND="${1:-../taifa-mail/backend}"
-"$BACKEND/venv/bin/python" - "$BACKEND" <<'PY'
+PYBIN="$BACKEND/.venv/bin/python"
+[ -x "$PYBIN" ] || PYBIN="$BACKEND/venv/bin/python"
+"$PYBIN" - "$BACKEND" <<'PY'
 import json, sys, os
 sys.path.insert(0, sys.argv[1])
 os.environ.setdefault("JWT_SECRET", "x"*64)
@@ -11,7 +13,7 @@ os.environ.setdefault("DATABASE_URL", "postgresql+asyncpg://u:p@localhost/db")
 from app.main import app
 spec = app.openapi()
 DROP = ("/internal", "/admin", "/auth", "/oauth", "/v1/admin")
-KEEP = ("/v1/emails","/v1/domains","/v1/senders","/v1/contacts","/v1/templates",
+KEEP = ("/v1/emails","/v1/domains","/v1/mailboxes","/v1/contacts","/v1/templates",
         "/v1/webhooks","/v1/suppressions","/v1/forwards","/v1/broadcasts","/v1/api-keys")
 spec["paths"] = {p:v for p,v in spec["paths"].items()
                  if not any(p.startswith(d) for d in DROP) and any(p.startswith(k) for k in KEEP)}
