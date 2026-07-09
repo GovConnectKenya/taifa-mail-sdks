@@ -469,19 +469,71 @@ public struct DomainCheck: Decodable {
 /// A mailbox (sending identity) registered to an organization.
 public struct Mailbox: Decodable {
     public let id: String
-    public let email: String
-    public let displayName: String?
+    public let orgId: String?
     public let domainId: String
-    public let isActive: Bool
-    public let isSandbox: Bool
-    public let createdAt: String
+    public let userId: String?
+    public let localPart: String
+    /// The full email address (local_part@domain).
+    public let address: String
+    public let displayName: String?
+    public let type: String
+    public let maildir: String
+    public let quotaBytes: Int
+    public let active: Bool
+    /// Bytes of storage used, snapshotted server-side; nil if never scanned.
+    public let storageUsedBytes: Int?
+    /// When ``storageUsedBytes`` was last snapshotted; nil if never scanned.
+    public let storageUsedAt: String?
 
     enum CodingKeys: String, CodingKey {
-        case id, email, domainId
+        case id, address, type, maildir, active
+        case orgId = "org_id"
+        case domainId = "domain_id"
+        case userId = "user_id"
+        case localPart = "local_part"
         case displayName = "display_name"
-        case isActive = "is_active"
-        case isSandbox = "is_sandbox"
-        case createdAt = "created_at"
+        case quotaBytes = "quota_bytes"
+        case storageUsedBytes = "storage_used_bytes"
+        case storageUsedAt = "storage_used_at"
+    }
+}
+
+/// IMAP/SMTP/POP connection settings returned when a mailbox is created.
+public struct ClientSettings: Decodable {
+    public let imapHost: String
+    public let imapPort: Int
+    public let smtpHost: String
+    public let smtpPort: Int
+    public let popHost: String
+    public let popPort: Int
+    public let username: String
+    public let security: String
+    public let webmailUrl: String
+
+    enum CodingKeys: String, CodingKey {
+        case username, security
+        case imapHost = "imap_host"
+        case imapPort = "imap_port"
+        case smtpHost = "smtp_host"
+        case smtpPort = "smtp_port"
+        case popHost = "pop_host"
+        case popPort = "pop_port"
+        case webmailUrl = "webmail_url"
+    }
+}
+
+/// Result of ``Mailboxes/create(localPart:domainId:displayName:quotaBytes:type:)``:
+/// the new mailbox plus its one-time app password and ready-to-use client
+/// settings. The app password is shown only once and is never retrievable again.
+public struct MailboxCreateResult: Decodable {
+    public let mailbox: Mailbox
+    public let appPassword: String
+    public let clientSettings: ClientSettings
+
+    enum CodingKeys: String, CodingKey {
+        case mailbox
+        case appPassword = "app_password"
+        case clientSettings = "client_settings"
     }
 }
 
@@ -543,7 +595,7 @@ public struct CsvImportResult: Decodable {
     public let errors: [String]
 }
 
-/// Result of ``Contacts/bulkSend(listId:senderAddressId:subject:html:text:tags:)``.
+/// Result of ``Contacts/bulkSend(listId:mailboxId:subject:html:text:tags:)``.
 public struct BulkSendResult: Decodable {
     public let queued: Int
     public let skipped: Int

@@ -649,40 +649,100 @@ pub struct DomainCheck {
 pub struct Mailbox {
     /// Mailbox id.
     pub id: String,
-    /// Email address.
-    pub email: String,
-    /// Display name.
-    pub display_name: Option<String>,
+    /// Owning org id, if any.
+    #[serde(default)]
+    pub org_id: Option<String>,
     /// Parent domain id.
     pub domain_id: String,
-    /// Whether this mailbox is active (available for sending).
-    pub is_active: bool,
-    /// Whether this mailbox is in sandbox mode.
+    /// Assigned user id, if any.
     #[serde(default)]
-    pub is_sandbox: bool,
-    /// Creation time.
-    pub created_at: String,
+    pub user_id: Option<String>,
+    /// The part before the `@`.
+    pub local_part: String,
+    /// The full email address (`local_part@domain`).
+    pub address: String,
+    /// Display name.
+    pub display_name: Option<String>,
+    /// Mailbox type (e.g. `person`).
+    pub r#type: String,
+    /// Server-side maildir path.
+    pub maildir: String,
+    /// Quota in bytes.
+    pub quota_bytes: i64,
+    /// Whether this mailbox is active (available for sending).
+    pub active: bool,
+    /// Bytes of storage used, snapshotted server-side. `None` if never scanned.
+    #[serde(default)]
+    pub storage_used_bytes: Option<i64>,
+    /// When `storage_used_bytes` was last snapshotted. `None` if never scanned.
+    #[serde(default)]
+    pub storage_used_at: Option<String>,
+}
+
+/// IMAP/SMTP/POP connection settings returned when a mailbox is created.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ClientSettings {
+    /// IMAP host.
+    pub imap_host: String,
+    /// IMAP port.
+    pub imap_port: u16,
+    /// SMTP host.
+    pub smtp_host: String,
+    /// SMTP port.
+    pub smtp_port: u16,
+    /// POP host.
+    pub pop_host: String,
+    /// POP port.
+    pub pop_port: u16,
+    /// Login username.
+    pub username: String,
+    /// Connection security (e.g. `SSL/TLS`).
+    pub security: String,
+    /// Webmail URL.
+    pub webmail_url: String,
+}
+
+/// Result of creating a mailbox: the new mailbox plus its one-time app
+/// password and ready-to-use client settings. `app_password` is shown only
+/// once and is never retrievable again.
+#[derive(Debug, Clone, Deserialize)]
+pub struct MailboxCreateResult {
+    /// The newly created mailbox.
+    pub mailbox: Mailbox,
+    /// One-time app password (shown only once).
+    pub app_password: String,
+    /// Ready-to-use client settings for the mailbox.
+    pub client_settings: ClientSettings,
 }
 
 /// Request body to create a mailbox.
 #[derive(Debug, Clone, Serialize)]
 pub struct CreateMailbox {
-    /// Email address.
-    pub email: String,
+    /// The part before the `@` (max 64 chars); the full address is derived from
+    /// it and the domain.
+    pub local_part: String,
+    /// Parent domain id.
+    pub domain_id: String,
     /// Display name.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub display_name: Option<String>,
-    /// Parent domain id.
-    pub domain_id: String,
+    /// Quota in bytes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quota_bytes: Option<i64>,
+    /// Mailbox type; defaults to `person` server-side.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub r#type: Option<String>,
 }
 
 impl CreateMailbox {
-    /// Start a create-mailbox request with email and domain_id.
-    pub fn new(email: impl Into<String>, domain_id: impl Into<String>) -> Self {
+    /// Start a create-mailbox request with local_part and domain_id.
+    pub fn new(local_part: impl Into<String>, domain_id: impl Into<String>) -> Self {
         Self {
-            email: email.into(),
-            display_name: None,
+            local_part: local_part.into(),
             domain_id: domain_id.into(),
+            display_name: None,
+            quota_bytes: None,
+            r#type: None,
         }
     }
 
@@ -691,13 +751,48 @@ impl CreateMailbox {
         self.display_name = Some(display_name.into());
         self
     }
+
+    /// Set the quota in bytes.
+    pub fn quota_bytes(mut self, quota_bytes: i64) -> Self {
+        self.quota_bytes = Some(quota_bytes);
+        self
+    }
+
+    /// Set the mailbox type.
+    pub fn r#type(mut self, r#type: impl Into<String>) -> Self {
+        self.r#type = Some(r#type.into());
+        self
+    }
 }
 
-/// Request body to toggle a mailbox active state.
-#[derive(Debug, Clone, Serialize)]
-pub struct ToggleMailbox {
-    /// Whether to activate or deactivate.
-    pub is_active: bool,
+/// Request body to update a mailbox's display name and/or quota.
+#[derive(Debug, Clone, Default, Serialize)]
+pub struct UpdateMailbox {
+    /// New display name.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub display_name: Option<String>,
+    /// New quota in bytes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub quota_bytes: Option<i64>,
+}
+
+impl UpdateMailbox {
+    /// Start an empty update request.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Set the display name.
+    pub fn display_name(mut self, display_name: impl Into<String>) -> Self {
+        self.display_name = Some(display_name.into());
+        self
+    }
+
+    /// Set the quota in bytes.
+    pub fn quota_bytes(mut self, quota_bytes: i64) -> Self {
+        self.quota_bytes = Some(quota_bytes);
+        self
+    }
 }
 
 // -- contacts ---------------------------------------------------------------

@@ -306,19 +306,62 @@ export interface BulkSendResult {
  */
 export interface Mailbox {
   id: string;
-  email: string;
-  display_name: string | null;
+  org_id: string | null;
   domain_id: string;
-  is_active: boolean;
-  is_sandbox: boolean;
-  created_at: string;
+  user_id: string | null;
+  local_part: string;
+  /** The full email address (`local_part@domain`). */
+  address: string;
+  display_name: string | null;
+  type: string;
+  maildir: string;
+  quota_bytes: number;
+  active: boolean;
+  /** Bytes of storage used, snapshotted server-side. `null` if never scanned. */
+  storage_used_bytes: number | null;
+  /** When {@link Mailbox.storage_used_bytes} was last snapshotted. `null` if never scanned. */
+  storage_used_at: string | null;
+}
+
+/** IMAP/SMTP/POP connection settings for a mailbox, returned by {@link Mailboxes.create}. */
+export interface ClientSettings {
+  imap_host: string;
+  imap_port: number;
+  smtp_host: string;
+  smtp_port: number;
+  pop_host: string;
+  pop_port: number;
+  username: string;
+  security: string;
+  webmail_url: string;
+}
+
+/**
+ * Result of {@link Mailboxes.create}: the new mailbox plus its one-time app
+ * password and ready-to-use client settings. The `app_password` is shown only
+ * once and is never retrievable again.
+ */
+export interface MailboxCreateResult {
+  mailbox: Mailbox;
+  app_password: string;
+  client_settings: ClientSettings;
 }
 
 /** Parameters for {@link Mailboxes.create}. */
 export interface CreateMailboxParams {
-  email: string;
-  displayName?: string | null;
+  /** The part before the `@` (max 64 chars). The full `address` is derived from it and the domain. */
+  localPart: string;
   domainId: string;
+  displayName?: string | null;
+  quotaBytes?: number | null;
+  /** Mailbox type; defaults to `person` server-side. */
+  type?: string;
+}
+
+/** Parameters for {@link Mailboxes.update}. */
+export interface UpdateMailboxParams {
+  displayName?: string | null;
+  quotaBytes?: number | null;
 }
 
 // -- suppressions -----------------------------------------------------------

@@ -11,32 +11,69 @@ public final class Mailboxes {
     }
 
     /// List only mailboxes that can currently be used as a send-from identity
-    /// (is_active=true AND parent domain is verified).
+    /// (active=true AND parent domain is verified).
     public func listSendable() async throws -> [Mailbox] {
         try await http.request("GET", "/v1/mailboxes/sendable")
     }
 
+    /// List the mailboxes assigned to the authenticated user.
+    public func listMine() async throws -> [Mailbox] {
+        try await http.request("GET", "/v1/mailboxes/mine")
+    }
+
+    /// Fetch a single mailbox by id.
+    public func get(_ id: String) async throws -> Mailbox {
+        try await http.request("GET", "/v1/mailboxes/\(esc(id))")
+    }
+
     /// Register a new mailbox (sending identity) on a domain owned by the org.
-    public func create(email: String, displayName: String? = nil, domainId: String) async throws -> Mailbox {
+    /// `localPart` is the part before the `@`; the full address is derived from
+    /// it and the domain. Returns the new mailbox plus its one-time app password
+    /// and client settings; the app password is shown only once.
+    public func create(
+        localPart: String,
+        domainId: String,
+        displayName: String? = nil,
+        quotaBytes: Int? = nil,
+        type: String? = nil
+    ) async throws -> MailboxCreateResult {
         let body = RequestBody([
-            ("email", .string(email)),
+            ("local_part", .string(localPart)),
+            ("domain_id", .string(domainId)),
             ("display_name", displayName.map(JSONValue.string)),
-            ("domain_id", .string(domainId))
+            ("quota_bytes", quotaBytes.map { JSONValue.number(Double($0)) }),
+            ("type", type.map(JSONValue.string))
         ])
         return try await http.request("POST", "/v1/mailboxes/", body: body)
+    }
+
+    /// Update a mailbox's display name and/or quota.
+    public func update(
+        _ id: String,
+        displayName: String? = nil,
+        quotaBytes: Int? = nil
+    ) async throws -> Mailbox {
+        let body = RequestBody([
+            ("display_name", displayName.map(JSONValue.string)),
+            ("quota_bytes", quotaBytes.map { JSONValue.number(Double($0)) })
+        ])
+        return try await http.request("PATCH", "/v1/mailboxes/\(esc(id))", body: body)
+    }
+
+    /// Reactivate a suspended mailbox so it can send again and reappears in
+    /// ``listSendable()``.
+    public func activate(_ id: String) async throws -> Mailbox {
+        try await http.request("POST", "/v1/mailboxes/\(esc(id))/activate")
+    }
+
+    /// Suspend a mailbox. It drops out of ``listSendable()`` and is rejected as a
+    /// send-from address (422).
+    public func suspend(_ id: String) async throws -> Mailbox {
+        try await http.request("POST", "/v1/mailboxes/\(esc(id))/suspend")
     }
 
     /// Remove a mailbox.
     public func remove(_ id: String) async throws {
         try await http.requestVoid("DELETE", "/v1/mailboxes/\(esc(id))")
-    }
-
-    /// Flip a mailbox's active flag. Inactive mailboxes are excluded from
-    /// listSendable and rejected as a send-from address.
-    public func setActive(_ id: String, isActive: Bool) async throws -> Mailbox {
-        let body = RequestBody([
-            ("is_active", .bool(isActive))
-        ])
-        return try await http.request("POST", "/v1/mailboxes/\(esc(id))/toggle", body: body)
     }
 }

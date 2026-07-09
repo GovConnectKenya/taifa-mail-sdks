@@ -185,10 +185,10 @@ describe('contacts', () => {
 describe('mailboxes', () => {
   it('list fetches every mailbox', async () => {
     const { fn, calls } = mockFetch([
-      { status: 200, body: [{ id: 'mbx_1', email: 'a@ministry.gov.ke', is_active: true }] },
+      { status: 200, body: [{ id: 'mbx_1', address: 'a@ministry.gov.ke', active: true }] },
     ]);
     const mailboxes = await client(fn).mailboxes.list();
-    expect(mailboxes[0]!.email).toBe('a@ministry.gov.ke');
+    expect(mailboxes[0]!.address).toBe('a@ministry.gov.ke');
     expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/');
     expect(calls[0]!.init.method).toBe('GET');
   });
@@ -199,38 +199,87 @@ describe('mailboxes', () => {
     expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/sendable');
   });
 
-  it('create maps displayName/domainId -> display_name/domain_id', async () => {
+  it('listMine hits the dedicated mine path', async () => {
+    const { fn, calls } = mockFetch([{ status: 200, body: [] }]);
+    await client(fn).mailboxes.listMine();
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/mine');
+  });
+
+  it('get fetches a single mailbox by id', async () => {
+    const { fn, calls } = mockFetch([{ status: 200, body: { id: 'mbx_1', address: 'a@ministry.gov.ke' } }]);
+    const mbx = await client(fn).mailboxes.get('mbx_1');
+    expect(mbx.id).toBe('mbx_1');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/mbx_1');
+  });
+
+  it('create maps localPart/domainId -> local_part/domain_id and returns the create result', async () => {
     const { fn, calls } = mockFetch([
       {
         status: 201,
         body: {
-          id: 'mbx_2',
-          email: 'b@ministry.gov.ke',
-          display_name: 'Registry',
-          domain_id: 'd_1',
-          is_active: true,
-          is_sandbox: false,
-          created_at: '2026-01-01T00:00:00Z',
+          mailbox: {
+            id: 'mbx_2',
+            org_id: 'org_1',
+            domain_id: 'd_1',
+            user_id: null,
+            local_part: 'registry',
+            address: 'registry@ministry.gov.ke',
+            display_name: 'Registry',
+            type: 'person',
+            maildir: '/var/mail/registry',
+            quota_bytes: 1000000,
+            active: true,
+            storage_used_bytes: null,
+            storage_used_at: null,
+          },
+          app_password: 'one-time-secret',
+          client_settings: {
+            imap_host: 'imap.govconnect.ke',
+            imap_port: 993,
+            smtp_host: 'smtp.govconnect.ke',
+            smtp_port: 465,
+            pop_host: 'pop.govconnect.ke',
+            pop_port: 995,
+            username: 'registry@ministry.gov.ke',
+            security: 'SSL/TLS',
+            webmail_url: 'https://mail.govconnect.ke',
+          },
         },
       },
     ]);
-    const mbx = await client(fn).mailboxes.create({
-      email: 'b@ministry.gov.ke',
+    const res = await client(fn).mailboxes.create({
+      localPart: 'registry',
       displayName: 'Registry',
       domainId: 'd_1',
     });
-    expect(mbx.id).toBe('mbx_2');
+    expect(res.mailbox.id).toBe('mbx_2');
+    expect(res.app_password).toBe('one-time-secret');
+    expect(res.client_settings.imap_host).toBe('imap.govconnect.ke');
     expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/');
     const body = JSON.parse(calls[0]!.init.body as string);
-    expect(body).toEqual({ email: 'b@ministry.gov.ke', display_name: 'Registry', domain_id: 'd_1' });
+    expect(body).toEqual({ local_part: 'registry', display_name: 'Registry', domain_id: 'd_1' });
   });
 
-  it('setActive POSTs .../toggle with is_active', async () => {
-    const { fn, calls } = mockFetch([{ status: 200, body: { id: 'mbx_1', is_active: false } }]);
-    await client(fn).mailboxes.setActive('mbx_1', false);
-    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/mbx_1/toggle');
+  it('update PATCHes display_name/quota_bytes', async () => {
+    const { fn, calls } = mockFetch([{ status: 200, body: { id: 'mbx_1', display_name: 'New' } }]);
+    await client(fn).mailboxes.update('mbx_1', { displayName: 'New', quotaBytes: 2000000 });
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/mbx_1');
+    expect(calls[0]!.init.method).toBe('PATCH');
+    expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ display_name: 'New', quota_bytes: 2000000 });
+  });
+
+  it('activate POSTs .../activate', async () => {
+    const { fn, calls } = mockFetch([{ status: 200, body: { id: 'mbx_1', active: true } }]);
+    await client(fn).mailboxes.activate('mbx_1');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/mbx_1/activate');
     expect(calls[0]!.init.method).toBe('POST');
-    expect(JSON.parse(calls[0]!.init.body as string)).toEqual({ is_active: false });
+  });
+
+  it('suspend POSTs .../suspend', async () => {
+    const { fn, calls } = mockFetch([{ status: 200, body: { id: 'mbx_1', active: false } }]);
+    await client(fn).mailboxes.suspend('mbx_1');
+    expect(calls[0]!.url).toBe('https://govconnect.ke/v1/mailboxes/mbx_1/suspend');
+    expect(calls[0]!.init.method).toBe('POST');
   });
 
   it('remove DELETEs by id', async () => {

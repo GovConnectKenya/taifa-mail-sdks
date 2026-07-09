@@ -10286,6 +10286,29 @@
           "active": {
             "type": "boolean",
             "title": "Active"
+          },
+          "storage_used_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Used Bytes"
+          },
+          "storage_used_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Storage Used At"
           }
         },
         "type": "object",

@@ -337,11 +337,11 @@ func TestMailboxesListSendableAndCreate(t *testing.T) {
 		switch {
 		case r.Method == "GET" && r.URL.Path == "/v1/mailboxes/sendable":
 			sawSendablePath = r.URL.Path
-			_, _ = w.Write([]byte(`[{"id":"mb1","email":"a@gov.ke","display_name":"Ministry","domain_id":"d1","is_active":true,"is_sandbox":false,"created_at":"2026-01-01T00:00:00Z"}]`))
+			_, _ = w.Write([]byte(`[{"id":"mb1","org_id":"o1","domain_id":"d1","user_id":null,"local_part":"a","address":"a@gov.ke","display_name":"Ministry","type":"person","maildir":"/var/mail/a","quota_bytes":1000000,"active":true,"storage_used_bytes":null,"storage_used_at":null}]`))
 		case r.Method == "POST" && r.URL.Path == "/v1/mailboxes/":
 			_ = json.NewDecoder(r.Body).Decode(&createBody)
 			w.WriteHeader(http.StatusCreated)
-			_, _ = w.Write([]byte(`{"id":"mb2","email":"b@gov.ke","display_name":null,"domain_id":"d1","is_active":true,"is_sandbox":false,"created_at":"2026-01-01T00:00:00Z"}`))
+			_, _ = w.Write([]byte(`{"mailbox":{"id":"mb2","org_id":"o1","domain_id":"d1","user_id":null,"local_part":"b","address":"b@gov.ke","display_name":null,"type":"person","maildir":"/var/mail/b","quota_bytes":1000000,"active":true,"storage_used_bytes":null,"storage_used_at":null},"app_password":"one-time-secret","client_settings":{"imap_host":"imap.gov.ke","imap_port":993,"smtp_host":"smtp.gov.ke","smtp_port":465,"pop_host":"pop.gov.ke","pop_port":995,"username":"b@gov.ke","security":"SSL/TLS","webmail_url":"https://mail.gov.ke"}}`))
 		default:
 			t.Errorf("unexpected request %s %s", r.Method, r.URL.Path)
 		}
@@ -357,22 +357,22 @@ func TestMailboxesListSendableAndCreate(t *testing.T) {
 	if sawSendablePath != "/v1/mailboxes/sendable" {
 		t.Fatalf("path = %q", sawSendablePath)
 	}
-	if len(sendable) != 1 || sendable[0].Email != "a@gov.ke" || !sendable[0].IsActive {
+	if len(sendable) != 1 || sendable[0].Address != "a@gov.ke" || !sendable[0].Active {
 		t.Fatalf("unexpected sendable mailboxes: %+v", sendable)
 	}
 
-	mb, err := client.Mailboxes.Create(context.Background(), CreateMailboxParams{
-		Email:    "b@gov.ke",
-		DomainID: "d1",
+	res, err := client.Mailboxes.Create(context.Background(), CreateMailboxParams{
+		LocalPart: "b",
+		DomainID:  "d1",
 	})
 	if err != nil {
 		t.Fatalf("create: %v", err)
 	}
-	if createBody["domain_id"] != "d1" || createBody["email"] != "b@gov.ke" {
+	if createBody["domain_id"] != "d1" || createBody["local_part"] != "b" {
 		t.Fatalf("unexpected create body: %v", createBody)
 	}
-	if mb.ID != "mb2" {
-		t.Fatalf("unexpected mailbox: %+v", mb)
+	if res.Mailbox.ID != "mb2" || res.AppPassword != "one-time-secret" || res.ClientSettings.IMAPPort != 993 {
+		t.Fatalf("unexpected create result: %+v", res)
 	}
 }
 

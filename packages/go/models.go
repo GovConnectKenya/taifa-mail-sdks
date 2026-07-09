@@ -288,21 +288,62 @@ type DomainCheck struct {
 // "sender address" concept: every send path validates its from address
 // against an active mailbox on a verified domain.
 type Mailbox struct {
-	ID          string `json:"id"`
-	Email       string `json:"email"`
+	ID        string `json:"id"`
+	OrgID     string `json:"org_id,omitempty"`
+	DomainID  string `json:"domain_id"`
+	UserID    string `json:"user_id,omitempty"`
+	LocalPart string `json:"local_part"`
+	// Address is the full email address (local_part@domain).
+	Address     string `json:"address"`
 	DisplayName string `json:"display_name,omitempty"`
-	DomainID    string `json:"domain_id"`
-	IsActive    bool   `json:"is_active"`
-	IsSandbox   bool   `json:"is_sandbox"`
-	CreatedAt   string `json:"created_at"`
+	Type        string `json:"type"`
+	Maildir     string `json:"maildir"`
+	QuotaBytes  int64  `json:"quota_bytes"`
+	Active      bool   `json:"active"`
+	// StorageUsedBytes is the snapshotted storage used; nil means never scanned.
+	StorageUsedBytes *int64 `json:"storage_used_bytes,omitempty"`
+	// StorageUsedAt is when StorageUsedBytes was last snapshotted; nil means never scanned.
+	StorageUsedAt *string `json:"storage_used_at,omitempty"`
 }
 
-// CreateMailboxParams is the body for Mailboxes.Create. DisplayName maps to
-// the wire field display_name and DomainID maps to domain_id.
+// ClientSettings holds the IMAP/SMTP/POP connection settings returned when a
+// mailbox is created.
+type ClientSettings struct {
+	IMAPHost   string `json:"imap_host"`
+	IMAPPort   int    `json:"imap_port"`
+	SMTPHost   string `json:"smtp_host"`
+	SMTPPort   int    `json:"smtp_port"`
+	POPHost    string `json:"pop_host"`
+	POPPort    int    `json:"pop_port"`
+	Username   string `json:"username"`
+	Security   string `json:"security"`
+	WebmailURL string `json:"webmail_url"`
+}
+
+// MailboxCreateResult is returned by Mailboxes.Create: the new mailbox plus its
+// one-time app password and ready-to-use client settings. AppPassword is shown
+// only once and is never retrievable again.
+type MailboxCreateResult struct {
+	Mailbox        Mailbox        `json:"mailbox"`
+	AppPassword    string         `json:"app_password"`
+	ClientSettings ClientSettings `json:"client_settings"`
+}
+
+// CreateMailboxParams is the body for Mailboxes.Create. LocalPart is the part
+// before the @ (max 64 chars); the full Address is derived from it and the
+// domain. Type defaults to "person" server-side when empty.
 type CreateMailboxParams struct {
-	Email       string  `json:"email"`
-	DisplayName *string `json:"display_name,omitempty"`
+	LocalPart   string  `json:"local_part"`
 	DomainID    string  `json:"domain_id"`
+	DisplayName *string `json:"display_name,omitempty"`
+	QuotaBytes  *int64  `json:"quota_bytes,omitempty"`
+	Type        string  `json:"type,omitempty"`
+}
+
+// UpdateMailboxParams is the body for Mailboxes.Update.
+type UpdateMailboxParams struct {
+	DisplayName *string `json:"display_name,omitempty"`
+	QuotaBytes  *int64  `json:"quota_bytes,omitempty"`
 }
 
 // -- contacts ---------------------------------------------------------------

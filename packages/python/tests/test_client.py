@@ -171,34 +171,35 @@ class ClientTest(unittest.TestCase):
         self.assertNotIn("sender_address_id", body)
 
     def test_mailboxes_list_and_sendable(self):
-        self.server.response = '[{"id":"mbx_1","email":"a@gov.ke","is_active":true}]'
+        self.server.response = '[{"id":"mbx_1","address":"a@gov.ke","active":true,"storage_used_bytes":1024}]'
         self.server.statuses = [200]
         mailboxes = self.client().mailboxes.list()
-        self.assertEqual(mailboxes[0]["email"], "a@gov.ke")
+        self.assertEqual(mailboxes[0]["address"], "a@gov.ke")
         self.assertEqual(self.server.requests[0]["path"], "/v1/mailboxes/")
 
         sendable = self.client().mailboxes.list_sendable()
         self.assertEqual(sendable[0]["id"], "mbx_1")
         self.assertEqual(self.server.requests[1]["path"], "/v1/mailboxes/sendable")
 
-    def test_mailboxes_create_maps_domain_id(self):
-        self.server.response = '{"id":"mbx_2","email":"b@gov.ke","display_name":"Registry","domain_id":"d_1","is_active":true,"is_sandbox":false,"created_at":"2026-01-01T00:00:00Z"}'
+    def test_mailboxes_create_uses_local_part(self):
+        self.server.response = '{"mailbox":{"id":"mbx_2","address":"b@gov.ke","local_part":"b","display_name":"Registry","domain_id":"d_1","active":true},"app_password":"pw","client_settings":{}}'
         self.server.statuses = [201]
-        mbx = self.client().mailboxes.create("b@gov.ke", "d_1", display_name="Registry")
-        self.assertEqual(mbx["id"], "mbx_2")
+        res = self.client().mailboxes.create("b", "d_1", display_name="Registry")
+        self.assertEqual(res["mailbox"]["id"], "mbx_2")
+        self.assertEqual(res["app_password"], "pw")
         req = self.server.requests[0]
         self.assertEqual(req["path"], "/v1/mailboxes/")
         body = json.loads(req["body"])
-        self.assertEqual(body, {"email": "b@gov.ke", "display_name": "Registry", "domain_id": "d_1"})
+        self.assertEqual(body, {"local_part": "b", "display_name": "Registry", "domain_id": "d_1", "type": "person"})
 
-    def test_mailboxes_set_active_posts_toggle(self):
-        self.server.response = '{"id":"mbx_1","is_active":false}'
+    def test_mailboxes_activate_and_suspend(self):
+        self.server.response = '{"id":"mbx_1","active":false}'
         self.server.statuses = [200]
-        self.client().mailboxes.set_active("mbx_1", False)
-        req = self.server.requests[0]
-        self.assertEqual(req["method"], "POST")
-        self.assertEqual(req["path"], "/v1/mailboxes/mbx_1/toggle")
-        self.assertEqual(json.loads(req["body"]), {"is_active": False})
+        self.client().mailboxes.suspend("mbx_1")
+        self.assertEqual(self.server.requests[0]["method"], "POST")
+        self.assertEqual(self.server.requests[0]["path"], "/v1/mailboxes/mbx_1/suspend")
+        self.client().mailboxes.activate("mbx_1")
+        self.assertEqual(self.server.requests[1]["path"], "/v1/mailboxes/mbx_1/activate")
 
     def test_mailboxes_remove(self):
         self.server.statuses = [204]
