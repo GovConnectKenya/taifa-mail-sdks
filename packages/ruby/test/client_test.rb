@@ -135,10 +135,11 @@ class ClientTest < Minitest::Test
 
   def test_contacts_bulk_send_injects_contact_list_id
     @server.enqueue(status: 200, body: { queued: 5, skipped: 0, errors: [] })
-    @client.contacts.bulk_send("list_9", sender_address_id: "sa_1", subject: "Hi")
+    @client.contacts.bulk_send("list_9", mailbox_id: "mbx_1", subject: "Hi")
     body = last_body
     assert_equal "list_9", body[:contact_list_id]
-    assert_equal "sa_1", body[:sender_address_id]
+    assert_equal "mbx_1", body[:mailbox_id]
+    refute body.key?(:sender_address_id), "legacy wire key not sent"
   end
 
   def test_retry_then_success_on_429

@@ -259,7 +259,7 @@ async fn bulk_send_injects_contact_list_id() {
         .and(path("/v1/contacts/list_9/send"))
         .and(body_json(json!({
             "contact_list_id": "list_9",
-            "sender_address_id": "snd_1",
+            "mailbox_id": "mbx_1",
             "subject": "Hello {{name}}"
         })))
         .respond_with(ResponseTemplate::new(200).set_body_json(json!({
@@ -271,7 +271,7 @@ async fn bulk_send_injects_contact_list_id() {
     let c = client(&server).await;
     let res = c
         .contacts()
-        .bulk_send("list_9", &BulkSend::new("snd_1", "Hello {{name}}"))
+        .bulk_send("list_9", &BulkSend::new("mbx_1", "Hello {{name}}"))
         .await
         .expect("bulk send ok");
     assert_eq!(res.queued, 5);

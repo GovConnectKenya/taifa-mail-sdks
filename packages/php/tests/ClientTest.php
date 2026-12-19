@@ -257,14 +257,15 @@ final class ClientTest extends TestCase
         ]);
 
         $client->contacts->bulkSend('list_42', [
-            'senderAddressId' => 'sa_1',
+            'mailboxId' => 'mbx_1',
             'subject' => 'Hello {{name}}',
             'html' => '<p>hi</p>',
         ]);
 
         $body = json_decode((string) $this->lastRequest()->getBody(), true);
         $this->assertSame('list_42', $body['contact_list_id']);
-        $this->assertSame('sa_1', $body['sender_address_id']);
+        $this->assertSame('mbx_1', $body['mailbox_id']);
+        $this->assertArrayNotHasKey('sender_address_id', $body, 'legacy wire key not sent');
         $this->assertArrayNotHasKey('text', $body, 'null text dropped');
     }
 
