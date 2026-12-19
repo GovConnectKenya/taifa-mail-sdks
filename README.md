@@ -42,7 +42,7 @@ separate "sender address" concept.
 
 **TypeScript**
 ```bash
-npm install @taifamail/sdk
+pnpm add @taifamail/sdk
 ```
 ```ts
 import { TaifaMail } from '@taifamail/sdk';

@@ -11,7 +11,7 @@ $(addprefix release-,$(PACKAGES)): release-%:
 
 # Run every test suite that has its toolchain installed locally.
 test:
-	-cd packages/typescript && npm test
+	-cd packages/typescript && pnpm test
 	-cd packages/python && python -m pytest
 	-cd packages/dotnet && dotnet test tests/TaifaMail.Sdk.Tests.csproj
 	-cd packages/java && ./gradlew test

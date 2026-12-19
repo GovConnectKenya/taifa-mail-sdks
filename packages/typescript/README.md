@@ -8,7 +8,7 @@ Zero runtime dependencies. Works in Node 18+, Bun, Deno, and edge runtimes (anyw
 ## Install
 
 ```bash
-npm install @taifamail/sdk
+pnpm add @taifamail/sdk
 ```
 
 ## Usage
